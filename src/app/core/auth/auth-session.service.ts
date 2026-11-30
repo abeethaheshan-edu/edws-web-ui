@@ -17,6 +17,13 @@ export class AuthSessionService {
     this.write(user);
   }
 
+  setAvailability(available: boolean): void {
+    const user = this.current();
+    if (user) {
+      this.setUser(user.withAvailability(available));
+    }
+  }
+
   setTemporaryPassword(password: string): void {
     this.temporaryPassword = password;
   }

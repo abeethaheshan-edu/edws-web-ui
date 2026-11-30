@@ -84,3 +84,39 @@
     display: inline-flex;
   }
 }
+
+.availability {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #e3e6ef;
+  border-radius: 999px;
+  background-color: #f6f7fb;
+  color: #6b7280;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.availability__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background-color: #9aa3b2;
+}
+
+.availability--on {
+  border-color: #b7e4c7;
+  background-color: #eafaf0;
+  color: #1a7f45;
+
+  .availability__dot {
+    background-color: #22c55e;
+  }
+}

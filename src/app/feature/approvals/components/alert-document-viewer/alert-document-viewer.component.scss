@@ -1,0 +1,135 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f1f5f9;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  &__label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  &__zoom {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+  }
+
+  &__btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 6px;
+    font-size: 1rem;
+    line-height: 1;
+    color: #334155;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  &__level {
+    min-width: 3.25rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #475569;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  &__pdf {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-size: 0.82rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  &__stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+
+  &__state {
+    margin: 3rem auto;
+    max-width: 24rem;
+    text-align: center;
+    color: #64748b;
+  }
+
+  &__state-title {
+    font-weight: 600;
+    color: #334155;
+    margin: 0 0 0.3rem;
+  }
+
+  &__state-text {
+    margin: 0;
+    font-size: 0.85rem;
+    max-width: 22rem;
+  }
+
+  &__pages {
+    margin: 0 auto;
+    max-width: 52rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+}
+
+.page {
+  flex: 0 0 auto;
+  margin: 0;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+
+  &__img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__no {
+    padding: 0.4rem;
+    text-align: center;
+    font-size: 0.72rem;
+    color: #94a3b8;
+    border-top: 1px solid #f1f5f9;
+  }
+}

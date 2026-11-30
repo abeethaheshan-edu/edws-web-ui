@@ -43,6 +43,20 @@ const routes: CustomRoutes = [
         loadChildren: () => import('./feature/user/user-module').then((m) => m.UserModule),
       },
       {
+        path: 'approval-flow',
+        canActivate: [accessGuard],
+        data: { accessControlElements: [ACCESS_ELEMENTS.navApprovalFlow], actions: ['VIEW'] },
+        loadChildren: () => import('./feature/approver/approver-module').then((m) => m.ApproverModule),
+      },
+      {
+        path: 'approvals',
+        loadChildren: () => import('./feature/approvals/approvals-module').then((m) => m.ApprovalsModule),
+      },
+      {
+        path: 'field-reports',
+        loadChildren: () => import('./feature/field-report/field-report-module').then((m) => m.FieldReportModule),
+      },
+      {
         path: 'documents',
         component: PlaceholderPageComponent,
         canActivate: [accessGuard],

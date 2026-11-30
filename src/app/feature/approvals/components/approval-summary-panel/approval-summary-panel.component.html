@@ -1,0 +1,141 @@
+<div class="panel">
+  <section class="card">
+    <div class="card__status">
+      <span class="chip chip--{{ statusTones[workflow.status] || 'neutral' }}">
+        {{ statusLabels[workflow.status] || workflow.status }}
+      </span>
+      @if (workflow.islandWide) {
+        <span class="chip chip--info">Island-wide</span>
+      }
+      @if (workflow.immediate) {
+        <span class="chip chip--danger">Immediate</span>
+      }
+    </div>
+
+    <h2 class="card__ref">{{ workflow.referenceCode }}</h2>
+
+    <dl class="facts">
+      <div class="facts__row">
+        <dt>Created at</dt>
+        <dd>{{ levelLabel(workflow.creationLevel) }} level</dd>
+      </div>
+      <div class="facts__row">
+        <dt>Drawer</dt>
+        <dd>{{ workflow.createdBy?.name || '—' }}</dd>
+      </div>
+      @if (workflow.submittedAt) {
+        <div class="facts__row">
+          <dt>Submitted</dt>
+          <dd>{{ workflow.submittedAt | date: 'd MMM y, HH:mm' }}</dd>
+        </div>
+      }
+      @if (workflow.releasedAt) {
+        <div class="facts__row">
+          <dt>Released</dt>
+          <dd>{{ workflow.releasedAt | date: 'd MMM y, HH:mm' }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  @if (workflow.revisionNote) {
+    <section class="note note--info">
+      <span class="note__title">Revision requested</span>
+      <p class="note__body">{{ workflow.revisionNote }}</p>
+      @if (workflow.revisionResponsible) {
+        <span class="note__by">Responsible: {{ workflow.revisionResponsible.name }}</span>
+      }
+    </section>
+  }
+
+  @if (workflow.rejectReason) {
+    <section class="note note--danger">
+      <span class="note__title">Rejected</span>
+      <p class="note__body">{{ workflow.rejectReason }}</p>
+      @if (workflow.rejectedBy) {
+        <span class="note__by">By {{ workflow.rejectedBy.name }}</span>
+      }
+    </section>
+  }
+
+  <section class="group">
+    <h3 class="group__title">Approval order</h3>
+    <ol class="steps">
+      @for (step of workflow.steps; track step.order) {
+        <li class="step" [class.step--current]="step.current">
+          <div class="step__index">{{ step.order }}</div>
+          <div class="step__body">
+            <div class="step__head">
+              <span class="step__stage">{{ stageLabel(step) }}</span>
+              <span class="chip chip--{{ stepStatusTones[step.status] || 'neutral' }}">{{ stepStatusLabel(step) }}</span>
+            </div>
+            <span class="step__scope">{{ levelLabel(step.level) }}{{ step.areaName ? ' · ' + step.areaName : '' }}</span>
+
+            @if (step.assignee) {
+              <div class="person">
+                <span class="person__avatar">{{ initials(step.assignee.name) }}</span>
+                <span class="person__text">
+                  <span class="person__name">{{ step.assignee.name }}</span>
+                  <span class="person__email">{{ step.assignee.email }}</span>
+                </span>
+              </div>
+            } @else if (step.waitingForAdmin) {
+              <span class="step__muted">Waiting for an admin to assign an officer</span>
+            } @else if (step.candidates?.length) {
+              <span class="step__muted">{{ step.candidates.length }} officer(s) available in the pool</span>
+            }
+
+            @if (step.actedBy) {
+              <span class="step__acted">
+                {{ step.status === 'APPROVED' ? 'Approved' : 'Actioned' }} by {{ step.actedBy.name }}
+                @if (step.actedAt) { · {{ step.actedAt | date: 'd MMM, HH:mm' }} }
+              </span>
+            }
+            @if (step.comment) {
+              <span class="step__comment">“{{ step.comment }}”</span>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+
+  @if (workflow.acknowledgements?.length) {
+    <section class="group">
+      <h3 class="group__title">Acknowledgements</h3>
+      <ul class="acks">
+        @for (ack of workflow.acknowledgements; track ack.userId) {
+          <li class="ack">
+            <span class="ack__dot" [class.ack__dot--on]="ack.acknowledged"></span>
+            <span class="ack__text">
+              <span class="ack__name">{{ ack.name }}</span>
+              <span class="ack__email">{{ ack.dsDivisionName || ack.email }}</span>
+            </span>
+            <span class="ack__state">{{ ack.acknowledged ? 'Acknowledged' : 'Pending' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (workflow.records?.length) {
+    <section class="group">
+      <h3 class="group__title">History</h3>
+      <ul class="timeline">
+        @for (record of workflow.records; track $index) {
+          <li class="event">
+            <span class="event__dot"></span>
+            <div class="event__body">
+              <span class="event__action">{{ actionLabels[record.action] || record.action }}</span>
+              <span class="event__actor">{{ record.actorName }} · {{ record.actorRole }}</span>
+              @if (record.note) {
+                <span class="event__note">“{{ record.note }}”</span>
+              }
+              <span class="event__time">{{ record.at | date: 'd MMM y, HH:mm' }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

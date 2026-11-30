@@ -55,7 +55,8 @@ export class ReviewStepComponent {
 
   protected readonly impactRows = computed<ReviewRow[]>(() => {
     const impact = this.store.form.controls.impact.getRawValue();
-
+    console.log(impact , "DETSILD");
+    
     return [
       {
         label: 'Estimated Population',

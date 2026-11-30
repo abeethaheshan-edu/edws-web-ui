@@ -21,6 +21,8 @@ export const ACCESS_ELEMENTS = {
   navUserManagement: 'NAV_USER_MANAGEMENT',
   navDocumentArchive: 'NAV_DOCUMENT_ARCHIVE',
   navSystemSettings: 'NAV_SYSTEM_SETTINGS',
+  navApprovalFlow: 'NAV_APPROVAL_FLOW',
+  approvalFlow: 'APPROVAL_FLOW',
   userManagement: 'USER_MANAGEMENT',
   officialInvite: 'OFFICIAL_INVITE',
   teamAssignment: 'TEAM_ASSIGNMENT',

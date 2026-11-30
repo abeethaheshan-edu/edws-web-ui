@@ -1,0 +1,164 @@
+<section class="wf">
+  <header class="wf__top">
+    <button type="button" class="wf__back" (click)="back()">
+      <app-icon name="arrow-left" [size]="18"></app-icon> Alerts
+    </button>
+
+    @if (workflow(); as wf) {
+      <div class="wf__heading">
+        <h1 class="wf__ref">{{ wf.referenceCode }}</h1>
+        <app-status-badge [label]="statusLabels[wf.status] || wf.status" [tone]="statusTones[wf.status] || 'neutral'"></app-status-badge>
+        @if (wf.immediate) {
+          <span class="wf__flag wf__flag--immediate">Immediate</span>
+        }
+        @if (wf.islandWide) {
+          <span class="wf__flag">Island-wide</span>
+        }
+      </div>
+    }
+
+    @if (documentReady()) {
+      <button type="button" class="btn btn-outline wf__pdf" (click)="openPdf()">
+        <app-icon name="file-text" [size]="16"></app-icon> PDF
+      </button>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="wf__state">Loading the alert workflow…</div>
+  } @else if (workflow(); as wf) {
+    <div class="wf__body">
+      <div class="wf__document">
+        @if (pages().length) {
+          @for (page of pages(); track $index) {
+            <img class="wf__page" [src]="page" alt="Alert document page" />
+          }
+        } @else if (documentReady()) {
+          <div class="wf__state">Rendering the document pages…</div>
+        } @else {
+          <div class="wf__state">The alert document is generated once the alert is approved.</div>
+        }
+      </div>
+
+      <aside class="wf__side">
+        <section class="side-block">
+          <h2 class="side-block__title">Approval chain</h2>
+          <ol class="chain">
+            @for (step of wf.steps; track step.order) {
+              <li class="chain__item" [class.chain__item--current]="step.current">
+                <span class="chain__dot" [class]="'chain__dot--' + (stepStatusTones[step.status] || 'neutral')"></span>
+                <div class="chain__body">
+                  <span class="chain__title">{{ stepHeading(step) }}</span>
+                  <span class="chain__role">{{ step.role }}</span>
+                  @if (step.actedBy) {
+                    <span class="chain__meta">{{ step.status }} · {{ step.actedBy.name }}</span>
+                  } @else if (step.assignee) {
+                    <span class="chain__meta">Assigned · {{ step.assignee.name }}</span>
+                  } @else if (step.waitingForAdmin) {
+                    <span class="chain__meta">Waiting for admin to assign</span>
+                  } @else {
+                    <span class="chain__meta">{{ step.status }}</span>
+                  }
+                  @if (step.comment) {
+                    <span class="chain__comment">“{{ step.comment }}”</span>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+
+        @if (wf.revisionNote) {
+          <section class="side-block side-block--note">
+            <h2 class="side-block__title">Revision requested</h2>
+            <p class="side-block__text">{{ wf.revisionNote }}</p>
+          </section>
+        }
+
+        @if (wf.rejectReason) {
+          <section class="side-block side-block--reject">
+            <h2 class="side-block__title">Rejected</h2>
+            <p class="side-block__text">{{ wf.rejectReason }}</p>
+          </section>
+        }
+
+        @if (wf.acknowledgements.length) {
+          <section class="side-block">
+            <h2 class="side-block__title">Acknowledgements</h2>
+            <ul class="ack">
+              @for (ack of wf.acknowledgements; track ack.userId) {
+                <li class="ack__item">
+                  <span class="ack__dot" [class.ack__dot--on]="ack.acknowledged"></span>
+                  <span class="ack__name">{{ ack.name }}</span>
+                  <span class="ack__area">{{ ack.dsDivisionName || ack.role }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (wf.records.length) {
+          <section class="side-block">
+            <h2 class="side-block__title">History</h2>
+            <ul class="history">
+              @for (record of wf.records; track record.at) {
+                <li class="history__item">
+                  <span class="history__action">{{ record.action }}</span>
+                  <span class="history__actor">{{ record.actorName }}</span>
+                  @if (record.note) {
+                    <span class="history__note">“{{ record.note }}”</span>
+                  }
+                  <span class="history__at">{{ record.at }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </aside>
+    </div>
+
+    <footer class="wf__actions">
+      @if (noteAction(); as action) {
+        <div class="note-box">
+          <textarea
+            class="form-control"
+            rows="2"
+            [placeholder]="action === 'REQUEST_REVISION' ? 'Why does this need a revision?' : 'Reason for rejection'"
+            [(ngModel)]="note"
+          ></textarea>
+          <div class="note-box__buttons">
+            <button type="button" class="btn btn-outline" (click)="cancelNote()">Cancel</button>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-danger]="action === 'REJECT'"
+              [class.btn-primary]="action === 'REQUEST_REVISION'"
+              [disabled]="working() || !note.trim()"
+              (click)="confirmNote()"
+            >
+              {{ action === 'REJECT' ? 'Confirm reject' : 'Confirm revision' }}
+            </button>
+          </div>
+        </div>
+      } @else if (wf.allowedActions.length) {
+        <div class="wf__buttons">
+          @for (action of wf.allowedActions; track action) {
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="action === 'APPROVE' || action === 'SUBMIT'"
+              [class.btn-outline]="action === 'REQUEST_REVISION' || action === 'ACKNOWLEDGE'"
+              [class.btn-danger]="action === 'REJECT'"
+              [disabled]="working()"
+              (click)="runAction(action)"
+            >
+              {{ actionLabels[action] || action }}
+            </button>
+          }
+        </div>
+      } @else {
+        <span class="wf__noactions">No actions are available to you on this alert right now.</span>
+      }
+    </footer>
+  }
+</section>

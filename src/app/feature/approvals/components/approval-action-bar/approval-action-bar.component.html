@@ -1,0 +1,30 @@
+<div class="bar">
+  <div class="bar__left">
+    <button type="button" class="btn btn--ghost" (click)="back.emit()">Back to dashboard</button>
+    <button type="button" class="btn btn--ghost" (click)="cancel.emit()">Cancel</button>
+  </div>
+
+  <div class="bar__right">
+    @if (!workflow.myTurn) {
+      <span class="bar__waiting">This alert is not waiting on you right now.</span>
+    } @else if (!hasDecision) {
+      <span class="bar__waiting">No action available.</span>
+    }
+
+    @if (can('REJECT')) {
+      <button type="button" class="btn btn--danger" (click)="run('REJECT')" [disabled]="working">Reject</button>
+    }
+    @if (can('REQUEST_REVISION')) {
+      <button type="button" class="btn btn--warn" (click)="run('REQUEST_REVISION')" [disabled]="working">Request revision</button>
+    }
+    @if (can('ACKNOWLEDGE')) {
+      <button type="button" class="btn btn--primary" (click)="run('ACKNOWLEDGE')" [disabled]="working">Acknowledge</button>
+    }
+    @if (can('SUBMIT')) {
+      <button type="button" class="btn btn--primary" (click)="run('SUBMIT')" [disabled]="working">Submit for approval</button>
+    }
+    @if (can('APPROVE')) {
+      <button type="button" class="btn btn--success" (click)="run('APPROVE')" [disabled]="working">Approve</button>
+    }
+  </div>
+</div>

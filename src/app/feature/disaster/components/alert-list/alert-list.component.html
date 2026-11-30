@@ -84,6 +84,9 @@
           </button>
 
           <div ngbDropdownMenu>
+            <button type="button" ngbDropdownItem (click)="openWorkflow(alert)">
+              <app-icon name="shield-check" [size]="16"></app-icon> Approval workflow
+            </button>
             <button type="button" ngbDropdownItem (click)="editAlert(alert)">
               <app-icon name="edit" [size]="16"></app-icon> Edit alert
             </button>

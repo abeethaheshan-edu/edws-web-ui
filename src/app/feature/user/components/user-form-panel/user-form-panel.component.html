@@ -8,14 +8,39 @@
 >
   <form [formGroup]="form" novalidate>
     <div class="form-field">
-      <label class="form-label" for="scope">Administrative Scope</label>
-      <select id="scope" class="form-select" formControlName="scope">
-        <option value="">Select Scope</option>
-        @for (option of scopeOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
-      <form-control-error [control]="form.controls.scope" fieldName="Administrative scope"></form-control-error>
+      <span class="form-label d-block">Access Role</span>
+
+      @if (!hasRoleChoices) {
+        <p class="role-empty">Your role cannot create new officials.</p>
+      }
+
+      @for (option of roleOptions; track option.value) {
+        <label
+          class="role-option"
+          [class.role-option--selected]="form.controls.role.value === option.value"
+          (click)="selectRole(option.value)"
+        >
+          <input
+            type="radio"
+            class="form-check-input"
+            [checked]="form.controls.role.value === option.value"
+            [disabled]="isReadOnly"
+            [attr.name]="'access-role'"
+          />
+          <span>
+            <span class="role-option__label d-block">{{ option.label }}</span>
+            <span class="role-option__description">{{ option.description }}</span>
+          </span>
+        </label>
+      }
+      <form-control-error [control]="form.controls.role" fieldName="Access role"></form-control-error>
+
+      @if (selectedLevelLabel) {
+        <p class="level-hint">
+          <app-icon name="layers" [size]="14"></app-icon>
+          Level: <strong>{{ selectedLevelLabel }}</strong>
+        </p>
+      }
     </div>
 
     <h3 class="form-section">
@@ -51,37 +76,13 @@
       <form-control-error [control]="form.controls.department" fieldName="Department"></form-control-error>
     </div>
 
-    <div class="form-field">
-      <span class="form-label d-block">Access Role</span>
-      @for (option of roleOptions; track option.value) {
-        <label
-          class="role-option"
-          [class.role-option--selected]="form.controls.role.value === option.value"
-          (click)="selectRole(option.value)"
-        >
-          <input
-            type="radio"
-            class="form-check-input"
-            [checked]="form.controls.role.value === option.value"
-            [disabled]="isReadOnly"
-            [attr.name]="'access-role'"
-          />
-          <span>
-            <span class="role-option__label d-block">{{ option.label }}</span>
-            <span class="role-option__description">{{ option.description }}</span>
-          </span>
-        </label>
-      }
-      <form-control-error [control]="form.controls.role" fieldName="Access role"></form-control-error>
-    </div>
-
     @if (needsReportingAdmin) {
       <div class="form-field">
         <label class="form-label" for="reportsTo">Reports To (Admin)</label>
         <select id="reportsTo" class="form-select" formControlName="reportsToAdminId">
           <option value="">Select admin</option>
           @for (admin of admins; track admin.id) {
-            <option [value]="admin.id">{{ admin.fullName }} — {{ admin.id }}</option>
+            <option [value]="admin.id">{{ adminOptionLabel(admin) }}</option>
           }
         </select>
         <form-control-error

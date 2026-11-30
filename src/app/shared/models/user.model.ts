@@ -3,9 +3,10 @@ import { AdministrativeScope, SelectOption, UserRole, UserStatus } from './user-
 export interface ScopeDetails {
   province?: string;
   district?: string;
+  dsDivision?: string;
+  gnDivision?: string;
   city?: string;
   divisionalSecretariat?: string;
-  gnDivision?: string;
   gnCode?: string;
   councilName?: string;
 }

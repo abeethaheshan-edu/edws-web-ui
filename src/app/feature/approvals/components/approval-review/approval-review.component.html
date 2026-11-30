@@ -1,0 +1,91 @@
+@if (loading() && !workflow()) {
+  <div class="review__loading">Loading the approval…</div>
+} @else if (workflow(); as flow) {
+  <div class="review">
+    <header class="review__top">
+      <button type="button" class="review__back" (click)="cancel()" aria-label="Back to approvals">←</button>
+      <div class="review__heading">
+        <h1 class="review__title">{{ title }}</h1>
+        <span class="review__ref">
+          {{ flow.referenceCode }}
+          @if (alert(); as header) {
+            @if (header.type) { · {{ typeLabel(header.type) }} }
+            @if (header.severity) { · {{ severityLabel(header.severity) }} }
+            @if (header.areaName) { · {{ header.areaName }} }
+          }
+        </span>
+      </div>
+    </header>
+
+    <div class="review__body">
+      <aside class="review__side">
+        <app-approval-summary-panel [workflow]="flow"></app-approval-summary-panel>
+      </aside>
+
+      <main class="review__main">
+        <app-alert-document-viewer
+          [pages]="pages()"
+          [documentReady]="documentReady()"
+          [loading]="documentLoading()"
+          (downloadPdf)="downloadPdf()"
+        ></app-alert-document-viewer>
+      </main>
+    </div>
+
+    <footer class="review__footer">
+      <app-approval-action-bar
+        [workflow]="flow"
+        [working]="working()"
+        (act)="onAction($event)"
+        (cancel)="cancel()"
+        (back)="back()"
+      ></app-approval-action-bar>
+    </footer>
+  </div>
+
+  @if (noteAction(); as action) {
+    <div class="modal">
+      <div class="modal__card">
+        <h2 class="modal__title">
+          {{ action === 'REQUEST_REVISION' ? 'Request a revision' : 'Reject this alert' }}
+        </h2>
+        <p class="modal__text">
+          {{ action === 'REQUEST_REVISION'
+            ? 'Describe what needs to change. It goes back to the previous officer in the chain.'
+            : 'Give the reason. Rejecting ends this alert.' }}
+        </p>
+
+        @if (action === 'REQUEST_REVISION' && responsible(); as person) {
+          <div class="modal__responsible">
+            <span class="modal__responsible-label">Responsible</span>
+            <span class="modal__responsible-name">{{ person.name }}</span>
+            <span class="modal__responsible-email">{{ person.email }}</span>
+          </div>
+        }
+
+        <textarea
+          class="modal__input"
+          [(ngModel)]="note"
+          rows="4"
+          [placeholder]="action === 'REQUEST_REVISION' ? 'What needs to change…' : 'Reason for rejection…'"
+        ></textarea>
+
+        <div class="modal__actions">
+          <button type="button" class="modal__btn modal__btn--ghost" (click)="cancelNote()">Cancel</button>
+          <button
+            type="button"
+            class="modal__btn"
+            [class.modal__btn--danger]="action === 'REJECT'"
+            [class.modal__btn--warn]="action === 'REQUEST_REVISION'"
+            [disabled]="!note.trim() || working()"
+            (click)="confirmNote()"
+          >
+            {{ action === 'REQUEST_REVISION' ? 'Send revision request' : 'Reject alert' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+} @else {
+  <div class="review__loading">This approval could not be loaded.</div>
+}

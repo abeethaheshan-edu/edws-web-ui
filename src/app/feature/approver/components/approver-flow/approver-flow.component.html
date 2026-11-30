@@ -1,0 +1,113 @@
+<section class="flow">
+  <header class="flow__header">
+    <div>
+      <h1 class="flow__title">Approver Flow</h1>
+      <p class="flow__subtitle">Pool of approvers, reviewers and creators across your area and the levels below it.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="flow__state">Loading the approver pool…</div>
+  } @else if (!poolTeam()) {
+    <div class="flow__state">No pool is available for your area yet.</div>
+  } @else {
+    @if (unassigned().length) {
+      <div class="flow__alert">
+        <app-icon name="alert-triangle" [size]="18"></app-icon>
+        <span>{{ unassigned().length }} step(s) are waiting for an admin to assign or approve.</span>
+      </div>
+
+      <div class="unassigned">
+        @for (step of unassigned(); track step.alertId + '-' + step.stepOrder) {
+          <div class="unassigned__row">
+            <span class="unassigned__code">{{ step.referenceCode }}</span>
+            <span class="unassigned__title">{{ step.title }}</span>
+            <span class="unassigned__meta">{{ step.stage }} · {{ levelLabel(step.level) }} · {{ step.areaName || 'Island-wide' }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="teams">
+      @for (entry of teams(); track entry.team.level + '-' + (entry.team.areaId || 'national')) {
+        <article class="team" [style.margin-left.rem]="entry.depth * 1.25">
+          <header class="team__head">
+            <span class="team__level">{{ levelLabel(entry.team.level) }}</span>
+            <span class="team__area">{{ entry.team.areaName || 'National' }}</span>
+          </header>
+
+          <div class="team__columns">
+            <div class="pool-col">
+              <h3 class="pool-col__title">Approvers</h3>
+              @for (member of entry.team.approvers; track member.id) {
+                <button type="button" class="member" [class.member--away]="!member.available" (click)="openLog(member)">
+                  <span class="member__dot" aria-hidden="true"></span>
+                  <span class="member__name">{{ member.name }}</span>
+                  <span class="member__pending">{{ member.pendingAlerts }}</span>
+                </button>
+              } @empty {
+                <span class="pool-col__empty">None</span>
+              }
+            </div>
+
+            <div class="pool-col">
+              <h3 class="pool-col__title">Reviewers</h3>
+              @for (member of entry.team.reviewers; track member.id) {
+                <button type="button" class="member" [class.member--away]="!member.available" (click)="openLog(member)">
+                  <span class="member__dot" aria-hidden="true"></span>
+                  <span class="member__name">{{ member.name }}</span>
+                  <span class="member__pending">{{ member.pendingAlerts }}</span>
+                </button>
+              } @empty {
+                <span class="pool-col__empty">None</span>
+              }
+            </div>
+
+            <div class="pool-col">
+              <h3 class="pool-col__title">Creators</h3>
+              @for (member of entry.team.creators; track member.id) {
+                <button type="button" class="member" [class.member--away]="!member.available" (click)="openLog(member)">
+                  <span class="member__dot" aria-hidden="true"></span>
+                  <span class="member__name">{{ member.name }}</span>
+                  <span class="member__pending">{{ member.pendingAlerts }}</span>
+                </button>
+              } @empty {
+                <span class="pool-col__empty">None</span>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (selectedMember(); as member) {
+    <aside class="log-panel">
+      <header class="log-panel__head">
+        <div>
+          <h2 class="log-panel__name">{{ member.name }}</h2>
+          <span class="log-panel__email">{{ member.email }}</span>
+        </div>
+        <button type="button" class="log-panel__close" aria-label="Close" (click)="closeLog()">
+          <app-icon name="arrow-right" [size]="18"></app-icon>
+        </button>
+      </header>
+
+      @if (logLoading()) {
+        <div class="flow__state">Loading availability history…</div>
+      } @else if (!log().length) {
+        <div class="flow__state">No availability changes recorded yet.</div>
+      } @else {
+        <ul class="log-list">
+          @for (entry of log(); track entry.at) {
+            <li class="log-list__item">
+              <span class="log-list__dot" [class.log-list__dot--on]="entry.available"></span>
+              <span class="log-list__text">{{ entry.available ? 'Became available' : 'Went away' }}</span>
+              <span class="log-list__at">{{ entry.at }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+  }
+</section>

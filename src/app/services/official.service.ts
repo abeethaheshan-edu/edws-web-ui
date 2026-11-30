@@ -73,4 +73,11 @@ export class OfficialService {
 
     return this.network.unwrap<Record<string, unknown>>(net).pipe(map(toOfficial));
   }
+
+  resendInvitation(userId: string): Observable<void> {
+    const net = Net.post();
+    net.url = this.api.getApiUrl('officialInvitation', userId);
+
+    return this.network.unwrap<void>(net);
+  }
 }

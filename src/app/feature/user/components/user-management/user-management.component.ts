@@ -37,7 +37,17 @@ export class UserManagementComponent implements OnInit {
   protected readonly districts = DISTRICTS;
   protected readonly roleLabels = USER_ROLE_LABELS;
   protected readonly scopeLabels = ADMINISTRATIVE_SCOPE_LABELS;
-  protected readonly roles = [UserRole.Admin, UserRole.Reviewer, UserRole.Drawer];
+  protected readonly roles = [
+    UserRole.Admin,
+    UserRole.ProvinceAdmin,
+    UserRole.DistrictAdmin,
+    UserRole.DivisionAdmin,
+    UserRole.Approver,
+    UserRole.Reviewer,
+    UserRole.Drawer,
+    UserRole.GnOfficer,
+    UserRole.FieldOfficer,
+  ];
   protected readonly statusLabels = USER_STATUS_LABELS;
   protected readonly statusTones = USER_STATUS_TONE;
 
@@ -56,7 +66,15 @@ export class UserManagementComponent implements OnInit {
   protected readonly page = signal(1);
   protected readonly loading = signal(false);
 
-  protected readonly admins = computed(() => this.users().filter((user) => user.role === UserRole.Admin));
+  private readonly adminRoles: UserRole[] = [
+    UserRole.SuperAdmin,
+    UserRole.Admin,
+    UserRole.ProvinceAdmin,
+    UserRole.DistrictAdmin,
+    UserRole.DivisionAdmin,
+  ];
+
+  protected readonly admins = computed(() => this.users().filter((user) => this.adminRoles.includes(user.role)));
 
   protected readonly visibleUsers = computed(() => {
     const { province, district } = this.filter();
@@ -111,8 +129,8 @@ export class UserManagementComponent implements OnInit {
 
   protected areaOf(user: SystemUser): string {
     return (
-      user.scopeDetails.city ||
       user.scopeDetails.gnDivision ||
+      user.scopeDetails.dsDivision ||
       user.scopeDetails.district ||
       user.scopeDetails.province ||
       '—'
@@ -120,7 +138,29 @@ export class UserManagementComponent implements OnInit {
   }
 
   protected isAdmin(user: SystemUser): boolean {
-    return user.role === UserRole.Admin;
+    return (
+      user.role === UserRole.Admin ||
+      user.role === UserRole.ProvinceAdmin ||
+      user.role === UserRole.DistrictAdmin
+    );
+  }
+
+  protected canResend(user: SystemUser): boolean {
+    return user.status === UserStatus.Pending;
+  }
+
+  protected resendInvitation(user: SystemUser): void {
+    this.loader.show('Resending invitation...');
+    this.officials.resendInvitation(user.id).subscribe({
+      next: () => {
+        this.loader.hide();
+        this.toast.success('Invitation resent', `A new join link is on its way to ${user.email}.`);
+      },
+      error: (error: ApiError) => {
+        this.loader.hide();
+        this.toast.error('Could not resend the invitation', error?.message ?? 'Please try again.');
+      },
+    });
   }
 
   protected async openCreate(): Promise<void> {

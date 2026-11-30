@@ -3,6 +3,20 @@
     <app-icon name="menu" [size]="22"></app-icon>
   </button>
 
+  @if (canToggleAvailability()) {
+    <button
+      type="button"
+      class="availability"
+      [class.availability--on]="available()"
+      [disabled]="togglingAvailability()"
+      [attr.aria-pressed]="available()"
+      (click)="toggleAvailability()"
+    >
+      <span class="availability__dot" aria-hidden="true"></span>
+      <span class="availability__label">{{ available() ? 'Available' : 'Away' }}</span>
+    </button>
+  }
+
   <button type="button" class="top-bar__bell" aria-label="Notifications" (click)="onNotifications()">
     <app-icon name="bell" [size]="20"></app-icon>
     @if (unreadCount) {

@@ -1,0 +1,135 @@
+:host {
+  display: block;
+  padding: 1.5rem 2rem;
+}
+
+.fr__header {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.fr__title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #0b1c30;
+}
+
+.fr__subtitle {
+  margin: 0.25rem 0 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.fr__filter {
+  width: 12rem;
+}
+
+.fr__state {
+  padding: 1.5rem;
+  color: #6b7280;
+}
+
+.fr-form {
+  margin-bottom: 1.75rem;
+  padding: 1.25rem;
+  border: 1px solid #e6e9f2;
+  border-radius: 0.85rem;
+  background-color: #fff;
+}
+
+.fr-form__title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0b1c30;
+}
+
+.fr-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.hint {
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.fr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.report {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #e6e9f2;
+  border-radius: 0.85rem;
+  background-color: #fff;
+}
+
+.report__head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.report__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0b1c30;
+}
+
+.report__desc {
+  margin: 0 0 0.6rem;
+  color: #334155;
+  font-size: 0.9rem;
+}
+
+.report__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.report__note {
+  margin: 0.6rem 0 0;
+  font-style: italic;
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+.report__actions,
+.report__reject-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.report__reject {
+  margin-top: 0.75rem;
+}
+
+.report__reject-actions {
+  justify-content: flex-end;
+}

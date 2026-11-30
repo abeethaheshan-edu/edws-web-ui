@@ -113,6 +113,10 @@ export class AlertListComponent implements OnInit {
     void this.router.navigate(['/disasters', alert.id, 'edit']);
   }
 
+  protected openWorkflow(alert: DisasterAlert): void {
+    void this.router.navigate(['/disasters', alert.id, 'workflow']);
+  }
+
   protected publishAlert(alert: DisasterAlert): void {
     this.popup
       .open<PublishAlertData, PublishAlertResult>(PublishAlertPopupComponent, {

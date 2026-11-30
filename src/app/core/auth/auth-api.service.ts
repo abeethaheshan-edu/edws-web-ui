@@ -9,6 +9,7 @@ import { AuthenticatedUser } from './authenticated-user.model';
 import { AuthSessionService } from './auth-session.service';
 import { TokenStorageService } from './token-storage.service';
 import { PermissionService } from '../access/permission.service';
+import { AcceptInvitationPayload, InvitationPreview } from '../../shared/models/invitation.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApiService {
@@ -93,7 +94,33 @@ export class AuthApiService {
     );
   }
 
+  previewInvitation(token: string): Observable<InvitationPreview> {
+    const net = Net.get();
+    net.url = this.api.getApiUrl('invitationPreview', token);
+    net.skipAuth = true;
+
+    return this.network.unwrap<InvitationPreview>(net);
+  }
+
+  acceptInvitation(token: string, payload: AcceptInvitationPayload): Observable<string> {
+    const net = Net.post();
+    net.url = this.api.getApiUrl('invitationAccept', token);
+    net.body = payload;
+    net.skipAuth = true;
+
+    return this.network.request<ApiResponse<void>>(net).pipe(map((response) => response.message));
+  }
+
   logout(): void {
+    const refreshToken = this.storage.refreshToken;
+    if (refreshToken) {
+      const net = Net.post();
+      net.url = this.api.getApiUrl('logout');
+      net.skipAuth = true;
+      net.addHeader('X-Refresh-Token', refreshToken);
+      this.network.request<ApiResponse<void>>(net).subscribe({ error: () => undefined });
+    }
+
     this.storage.clear();
     this.session.clear();
     this.permissions.clear();

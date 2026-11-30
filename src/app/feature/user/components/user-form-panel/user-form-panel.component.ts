@@ -2,17 +2,55 @@ import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { NgbActiveOffcanvas } from '@ng-bootstrap/ng-bootstrap';
 
+import { AuthSessionService } from '../../../../core/auth/auth-session.service';
 import { DEPARTMENTS, SCOPE_FIELDS } from '../../../../shared/constants/reference-data';
 import {
   ACCESS_ROLE_OPTIONS,
   AdministrativeScope,
-  ADMINISTRATIVE_SCOPE_OPTIONS,
+  ADMINISTRATIVE_SCOPE_LABELS,
+  SelectOption,
+  USER_ROLE_LABELS,
   UserRole,
 } from '../../../../shared/models/user-role.model';
 import { ScopeFieldConfig, SystemUser, UserFormValue } from '../../../../shared/models/user.model';
 import { CustomValidators } from '../../../../shared/validators/custom-validators';
 
 export type UserPanelMode = 'create' | 'edit' | 'view';
+
+interface RoleChoice extends SelectOption<UserRole> {
+  level: AdministrativeScope;
+}
+
+const CREATION_MATRIX: Record<string, Array<{ role: UserRole; level: AdministrativeScope }>> = {
+  [UserRole.SuperAdmin]: [
+    { role: UserRole.Admin, level: AdministrativeScope.National },
+    { role: UserRole.ProvinceAdmin, level: AdministrativeScope.Province },
+    { role: UserRole.FieldOfficer, level: AdministrativeScope.National },
+    { role: UserRole.Approver, level: AdministrativeScope.National },
+    { role: UserRole.Reviewer, level: AdministrativeScope.National },
+    { role: UserRole.Drawer, level: AdministrativeScope.National },
+  ],
+  [UserRole.Admin]: [
+    { role: UserRole.Approver, level: AdministrativeScope.National },
+    { role: UserRole.Reviewer, level: AdministrativeScope.National },
+    { role: UserRole.Drawer, level: AdministrativeScope.National },
+  ],
+  [UserRole.ProvinceAdmin]: [
+    { role: UserRole.DistrictAdmin, level: AdministrativeScope.District },
+    { role: UserRole.Approver, level: AdministrativeScope.Province },
+    { role: UserRole.Reviewer, level: AdministrativeScope.Province },
+    { role: UserRole.Drawer, level: AdministrativeScope.Province },
+  ],
+  [UserRole.DistrictAdmin]: [
+    { role: UserRole.DivisionAdmin, level: AdministrativeScope.Division },
+    { role: UserRole.Approver, level: AdministrativeScope.District },
+    { role: UserRole.Reviewer, level: AdministrativeScope.District },
+    { role: UserRole.Drawer, level: AdministrativeScope.District },
+  ],
+  [UserRole.DivisionAdmin]: [
+    { role: UserRole.GnOfficer, level: AdministrativeScope.GnDivision },
+  ],
+};
 
 @Component({
   selector: 'app-user-form-panel',
@@ -22,6 +60,7 @@ export type UserPanelMode = 'create' | 'edit' | 'view';
 })
 export class UserFormPanelComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly session = inject(AuthSessionService);
   protected readonly offcanvas = inject(NgbActiveOffcanvas);
 
   @Input() mode: UserPanelMode = 'create';
@@ -29,11 +68,13 @@ export class UserFormPanelComponent implements OnInit {
 
   @Input() admins: SystemUser[] = [];
 
-  protected readonly scopeOptions = ADMINISTRATIVE_SCOPE_OPTIONS;
-  protected readonly roleOptions = ACCESS_ROLE_OPTIONS;
   protected readonly departments = DEPARTMENTS;
+  protected readonly scopeLabels = ADMINISTRATIVE_SCOPE_LABELS;
 
+  protected roleOptions: RoleChoice[] = [];
   protected scopeFields: ScopeFieldConfig[] = [];
+
+  private levelByRole = new Map<UserRole, AdministrativeScope>();
 
   protected readonly form = this.fb.nonNullable.group({
     scope: ['', [Validators.required]],
@@ -49,6 +90,9 @@ export class UserFormPanelComponent implements OnInit {
   protected readonly scopeForm: FormGroup = new FormGroup({});
 
   ngOnInit(): void {
+    this.roleOptions = this.buildRoleOptions();
+    this.levelByRole = new Map(this.roleOptions.map((option) => [option.value, option.level]));
+
     this.form.controls.scope.valueChanges.subscribe((scope) => {
       this.buildScopeFields(scope as AdministrativeScope | '');
     });
@@ -91,19 +135,45 @@ export class UserFormPanelComponent implements OnInit {
     return 'Provision new administrative access';
   }
 
+  protected get selectedLevelLabel(): string {
+    const scope = this.form.controls.scope.value as AdministrativeScope | '';
+    return scope ? this.scopeLabels[scope] : '';
+  }
+
+  protected get hasRoleChoices(): boolean {
+    return this.roleOptions.length > 0;
+  }
+
   protected get needsReportingAdmin(): boolean {
     const role = this.form.controls.role.value;
-    return role === UserRole.Reviewer || role === UserRole.Drawer;
+    return role === UserRole.Reviewer || role === UserRole.Drawer || role === UserRole.Approver;
   }
 
   protected scopeControl(key: string): FormControl<string> {
     return this.scopeForm.get(key) as FormControl<string>;
   }
 
+  protected adminOptionLabel(admin: SystemUser): string {
+    const role = USER_ROLE_LABELS[admin.role] ?? admin.role;
+    const area =
+      admin.scopeDetails.gnDivision ||
+      admin.scopeDetails.dsDivision ||
+      admin.scopeDetails.district ||
+      admin.scopeDetails.province ||
+      '';
+    return area ? `${admin.fullName} — ${role} — ${area}` : `${admin.fullName} — ${role}`;
+  }
+
   protected selectRole(role: UserRole): void {
-    if (!this.isReadOnly) {
-      this.form.controls.role.setValue(role);
-      this.form.controls.role.markAsTouched();
+    if (this.isReadOnly) {
+      return;
+    }
+    this.form.controls.role.setValue(role);
+    this.form.controls.role.markAsTouched();
+
+    const level = this.levelByRole.get(role);
+    if (level) {
+      this.form.controls.scope.setValue(level);
     }
   }
 
@@ -111,10 +181,6 @@ export class UserFormPanelComponent implements OnInit {
     if (this.form.invalid || this.scopeForm.invalid) {
       this.form.markAllAsTouched();
       this.scopeForm.markAllAsTouched();
-      console.warn('[UserFormPanel] invalid form', {
-        common: this.form.errors,
-        fields: this.invalidControlNames(),
-      });
       return;
     }
 
@@ -126,8 +192,34 @@ export class UserFormPanelComponent implements OnInit {
       scopeDetails: this.scopeForm.getRawValue(),
     };
 
-    console.log(`[UserFormPanel] ${this.mode} submit`, value);
     this.offcanvas.close(value);
+  }
+
+  private buildRoleOptions(): RoleChoice[] {
+    const creatorRole = this.session.user()?.role ?? '';
+    const entries = CREATION_MATRIX[creatorRole] ?? [];
+
+    const choices: RoleChoice[] = entries.map((entry) => {
+      const option = ACCESS_ROLE_OPTIONS.find((item) => item.value === entry.role);
+      return {
+        value: entry.role,
+        label: option?.label ?? entry.role,
+        description: option?.description,
+        level: entry.level,
+      };
+    });
+
+    if (this.user && !choices.some((choice) => choice.value === this.user?.role)) {
+      const option = ACCESS_ROLE_OPTIONS.find((item) => item.value === this.user?.role);
+      choices.push({
+        value: this.user.role,
+        label: option?.label ?? this.user.role,
+        description: option?.description,
+        level: this.user.scope,
+      });
+    }
+
+    return choices;
   }
 
   private buildScopeFields(scope: AdministrativeScope | ''): void {
@@ -159,22 +251,12 @@ export class UserFormPanelComponent implements OnInit {
   private syncReportsTo(role: UserRole | ''): void {
     const control = this.form.controls.reportsToAdminId;
 
-    if (role === UserRole.Reviewer || role === UserRole.Drawer) {
+    if (role === UserRole.Reviewer || role === UserRole.Drawer || role === UserRole.Approver) {
       control.addValidators(Validators.required);
     } else {
       control.removeValidators(Validators.required);
       control.setValue('', { emitEvent: false });
     }
     control.updateValueAndValidity({ emitEvent: false });
-  }
-
-  private invalidControlNames(): string[] {
-    const names: string[] = [];
-    for (const [name, control] of Object.entries({ ...this.form.controls, ...this.scopeForm.controls })) {
-      if (control.invalid) {
-        names.push(name);
-      }
-    }
-    return names;
   }
 }

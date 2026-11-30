@@ -54,6 +54,7 @@
 
   <app-data-table
     [columns]="columns"
+    [showHeader]="true"
     [loading]="loading()"
     [isEmpty]="!visibleUsers().length"
     emptyTitle="No officials found"
@@ -72,8 +73,9 @@
         <div class="cell">
           <span class="tag">
             <app-icon name="shield" [size]="14"></app-icon>
-            {{ scopeLabels[user.scope] }}
+            {{ roleLabels[user.role] }}
           </span>
+          <span class="role-level">{{ scopeLabels[user.scope] }}@if (areaOf(user) !== '—') { · {{ areaOf(user) }}}</span>
         </div>
 
         <div class="cell cell--muted area">
@@ -99,6 +101,11 @@
             <button type="button" ngbDropdownItem (click)="openView(user)">
               <app-icon name="eye" [size]="16"></app-icon> View details
             </button>
+            @if (canResend(user)) {
+              <button type="button" ngbDropdownItem (click)="resendInvitation(user)">
+                <app-icon name="mail-check" [size]="16"></app-icon> Resend invitation
+              </button>
+            }
             <button type="button" ngbDropdownItem (click)="openEdit(user)">
               <app-icon name="edit" [size]="16"></app-icon> Edit official
             </button>

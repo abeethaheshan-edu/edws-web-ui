@@ -1,0 +1,56 @@
+<div class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Approvals</h1>
+      <p class="page__subtitle">Alerts waiting for your review or approval</p>
+    </div>
+
+    <button type="button" class="btn btn-outline-secondary refresh" (click)="refresh()" [disabled]="loading()">
+      Refresh
+    </button>
+  </header>
+
+  <app-data-table
+    [columns]="columns"
+    [showHeader]="true"
+    [loading]="loading()"
+    [isEmpty]="!visibleItems().length"
+    emptyTitle="Nothing waiting for you"
+    emptyMessage="When an alert reaches your step in the approval chain, it will appear here."
+  >
+    @for (item of visibleItems(); track item.alert.id) {
+      <app-data-table-row [columns]="columns" [clickable]="true" (rowClick)="open(item)">
+        <div class="cell">
+          <span class="alert-title">{{ item.alert.title }}</span>
+          <span class="alert-reference">{{ item.alert.referenceCode }}</span>
+        </div>
+
+        <div class="cell">
+          <span class="tag tag--plain">{{ typeLabel(item.alert.type) }}</span>
+        </div>
+
+        <div class="cell">
+          <span class="severity-pill" [class]="'severity-pill--' + severityTone(item.alert.severity)">
+            {{ severityLabel(item.alert.severity) }}
+          </span>
+        </div>
+
+        <div class="cell cell--muted area">
+          <app-icon name="map-pin" [size]="15"></app-icon>
+          {{ item.alert.areaName || '—' }}
+        </div>
+
+        <div class="cell cell--muted">
+          {{ levelLabel(item.alert.creationLevel) }}
+          @if (item.alert.islandWide) {
+            <span class="tag tag--island">Island-wide</span>
+          }
+        </div>
+
+        <div class="cell cell--end">
+          <span class="action-pill">{{ item.actionLabel }}</span>
+        </div>
+      </app-data-table-row>
+    }
+  </app-data-table>
+</div>

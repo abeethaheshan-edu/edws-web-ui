@@ -1,0 +1,109 @@
+<section class="fr">
+  <header class="fr__header">
+    <div>
+      <h1 class="fr__title">Field Reports</h1>
+      <p class="fr__subtitle">Ground observations from field officers, reviewed by head office.</p>
+    </div>
+
+    <select class="form-select fr__filter" [value]="statusFilter()" (change)="setStatusFilter($any($event.target).value)">
+      <option value="">All statuses</option>
+      <option value="SUBMITTED">Submitted</option>
+      <option value="APPROVED">Approved</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+  </header>
+
+  @if (canSubmit()) {
+    <form class="fr-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h2 class="fr-form__title">New field report</h2>
+
+      <div class="fr-form__grid">
+        <div class="form-field">
+          <label class="form-label" for="fr-title">Title</label>
+          <input id="fr-title" class="form-control" formControlName="title" placeholder="Short summary" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="fr-type">Disaster type</label>
+          <select id="fr-type" class="form-select" formControlName="type">
+            <option value="">Select type</option>
+            @for (option of typeOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="fr-lat">Latitude <span class="hint">(optional)</span></label>
+          <input id="fr-lat" class="form-control" formControlName="latitude" placeholder="6.9271" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="fr-lng">Longitude <span class="hint">(optional)</span></label>
+          <input id="fr-lng" class="form-control" formControlName="longitude" placeholder="79.8612" />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="fr-desc">Description</label>
+        <textarea id="fr-desc" class="form-control" rows="3" formControlName="description" placeholder="What did you observe on the ground?"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="fr-images">Photos <span class="hint">(optional)</span></label>
+        <input id="fr-images" class="form-control" type="file" accept="image/*" multiple (change)="onFilesSelected($event)" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">Send report</button>
+    </form>
+  }
+
+  @if (loading()) {
+    <div class="fr__state">Loading field reports…</div>
+  } @else if (!reports().length) {
+    <div class="fr__state">No field reports found.</div>
+  } @else {
+    <div class="fr-list">
+      @for (report of reports(); track report.id) {
+        <article class="report">
+          <div class="report__head">
+            <span class="report__title">{{ report.title }}</span>
+            <app-status-badge [label]="statusLabels[report.status] || report.status" [tone]="statusTones[report.status] || 'neutral'"></app-status-badge>
+          </div>
+
+          <p class="report__desc">{{ report.description }}</p>
+
+          <div class="report__meta">
+            @if (report.type) { <span>{{ report.type }}</span> }
+            <span>By {{ report.submittedByName }}</span>
+            @if (report.submittedAt) { <span>{{ report.submittedAt }}</span> }
+            @if (report.latitude !== null && report.longitude !== null) {
+              <span>{{ report.latitude }}, {{ report.longitude }}</span>
+            }
+          </div>
+
+          @if (report.reviewNote) {
+            <p class="report__note">Review: “{{ report.reviewNote }}”</p>
+          }
+
+          @if (canReview() && report.status === 'SUBMITTED') {
+            @if (rejecting() === report.id) {
+              <div class="report__reject">
+                <textarea class="form-control" rows="2" placeholder="Reason for rejection" [(ngModel)]="rejectNote"></textarea>
+                <div class="report__reject-actions">
+                  <button type="button" class="btn btn-outline" (click)="cancelReject()">Cancel</button>
+                  <button type="button" class="btn btn-danger" [disabled]="!rejectNote.trim()" (click)="confirmReject(report)">Confirm reject</button>
+                </div>
+              </div>
+            } @else {
+              <div class="report__actions">
+                <button type="button" class="btn btn-primary" (click)="approve(report)">Approve</button>
+                <button type="button" class="btn btn-outline" (click)="startReject(report)">Reject</button>
+              </div>
+            }
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
