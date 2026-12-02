@@ -21,6 +21,7 @@
   "citizenAll": "/users/citizens",
   "citizenCreate": "/users/citizens",
   "citizenById": "/users/citizens/{param1}",
+  "citizenWelcome": "/users/citizens/{param1}/welcome",
   "citizensByGnDivision": "/users/citizens/gn-division/{param1}",
   "citizenFamilyMembers": "/users/citizens/{param1}/family-members",
 

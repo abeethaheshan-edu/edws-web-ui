@@ -8,6 +8,7 @@ import {
   ACTION_LABELS,
   ALERT_STATUS_LABELS,
   ALERT_STATUS_TONE,
+  AlertHeader,
   AlertStep,
   AlertWorkflow,
   STEP_STATUS_TONE,
@@ -16,6 +17,8 @@ import {
 import { ToastService } from '../../../../shared/services/toast.service';
 
 type NoteAction = 'REQUEST_REVISION' | 'REJECT';
+
+const FOOTER_ACTIONS = ['SUBMIT', 'APPROVE', 'REQUEST_REVISION', 'REJECT', 'ACKNOWLEDGE'];
 
 @Component({
   selector: 'app-alert-workflow',
@@ -35,6 +38,7 @@ export class AlertWorkflowComponent implements OnInit, OnDestroy {
 
   protected readonly loading = signal(true);
   protected readonly workflow = signal<AlertWorkflow | null>(null);
+  protected readonly header = signal<AlertHeader | null>(null);
   protected readonly pages = signal<SafeUrl[]>([]);
   protected readonly documentReady = signal(false);
   protected readonly working = signal(false);
@@ -47,12 +51,24 @@ export class AlertWorkflowComponent implements OnInit, OnDestroy {
   protected readonly actionLabels = ACTION_LABELS;
 
   ngOnInit(): void {
+    this.workflowApi.header(this.alertId).subscribe({
+      next: (header) => this.header.set(header),
+      error: () => undefined,
+    });
     this.loadWorkflow();
     this.loadDocument();
   }
 
   ngOnDestroy(): void {
     this.releasePages();
+  }
+
+  protected footerActions(workflow: AlertWorkflow): string[] {
+    return workflow.allowedActions.filter((action) => FOOTER_ACTIONS.includes(action));
+  }
+
+  protected onRouteChange(workflow: AlertWorkflow): void {
+    this.workflow.set(workflow);
   }
 
   protected stepHeading(step: AlertStep): string {

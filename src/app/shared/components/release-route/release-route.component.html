@@ -1,0 +1,31 @@
+@if (isNationalAreaAlert) {
+  <section class="release-route">
+    <h3 class="release-route__title">Release route</h3>
+    <p class="release-route__text">
+      @if (workflow.immediate) {
+        <strong>Immediate.</strong> Released after the national approval. Province and district admins only acknowledge it.
+      } @else {
+        <strong>Normal.</strong> After the national approval, the affected provinces and districts approve it.
+      }
+    </p>
+
+    @if (immediateRequested && !workflow.immediate) {
+      <p class="release-route__request">
+        <app-icon name="info" [size]="14"></app-icon> The Drawer asked for immediate release.
+      </p>
+    }
+
+    @if (canChange) {
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-outline-danger]="!workflow.immediate"
+        [class.btn-outline-secondary]="workflow.immediate"
+        [disabled]="saving()"
+        (click)="changeRoute()"
+      >
+        {{ workflow.immediate ? 'Use normal route' : 'Release after national approval' }}
+      </button>
+    }
+  </section>
+}

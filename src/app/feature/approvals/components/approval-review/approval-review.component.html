@@ -3,7 +3,9 @@
 } @else if (workflow(); as flow) {
   <div class="review">
     <header class="review__top">
-      <button type="button" class="review__back" (click)="cancel()" aria-label="Back to approvals">←</button>
+      <button type="button" class="review__back" (click)="cancel()" aria-label="Back to approvals">
+        <app-icon name="arrow-left" [size]="18"></app-icon>
+      </button>
       <div class="review__heading">
         <h1 class="review__title">{{ title }}</h1>
         <span class="review__ref">
@@ -19,6 +21,11 @@
 
     <div class="review__body">
       <aside class="review__side">
+        <app-release-route
+          [workflow]="flow"
+          [immediateRequested]="alert()?.immediateRequested ?? false"
+          (workflowChange)="onRouteChange($event)"
+        ></app-release-route>
         <app-approval-summary-panel [workflow]="flow"></app-approval-summary-panel>
       </aside>
 

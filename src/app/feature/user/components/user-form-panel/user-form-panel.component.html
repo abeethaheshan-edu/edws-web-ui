@@ -105,10 +105,28 @@
             @if (field.type === 'select') {
               <select class="form-select" [id]="field.key" [formControlName]="field.key">
                 <option value="">{{ field.placeholder }}</option>
-                @for (option of field.options; track option.value) {
+                @for (option of optionsFor(field); track option.value) {
                   <option [value]="option.value">{{ option.label }}</option>
                 }
               </select>
+            } @else if (field.type === 'search') {
+              <app-search-select
+                [inputId]="field.key"
+                [formControlName]="field.key"
+                [options]="lookup(field).options"
+                [placeholder]="searchPlaceholder(field)"
+                [allowAdd]="canAdd(field)"
+                [addLabel]="'Add new ' + field.label"
+                (addOption)="addArea(field, $event)"
+              ></app-search-select>
+              @if (searchHint(field); as hint) {
+                <small class="field-hint">
+                  {{ hint }}
+                  @if (canEdit(field)) {
+                    Type a name to add one that is missing.
+                  }
+                </small>
+              }
             } @else {
               <input
                 class="form-control"

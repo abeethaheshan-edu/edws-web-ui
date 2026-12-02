@@ -1,5 +1,12 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
 .wizard {
-  padding-bottom: 7rem;
+  flex: 1 0 auto;
+  padding-bottom: 2rem;
 }
 
 .wizard__body {
@@ -12,24 +19,31 @@
   z-index: 10;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 1rem 2rem;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 2rem;
-  border-top: 1px solid #e9ecf5;
-  background-color: #fff;
+  padding: 0.875rem 2rem;
+  border-top: 1px solid var(--c-border-subtle);
+  background-color: var(--c-surface);
+  box-shadow: 0 -1px 3px rgba(28, 32, 36, 0.04);
+
+  app-wizard-stepper {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 
   app-wizard-footer {
-    flex: 1 1 22rem;
+    flex: 0 0 auto;
+    margin-left: auto;
   }
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 767.98px) {
   .wizard__bar {
-    padding: 0.875rem 1rem;
-  }
+    padding: 0.75rem 1rem;
 
-  .wizard__bar app-wizard-footer {
-    flex: 1 1 100%;
+    app-wizard-footer {
+      flex: 1 1 100%;
+    }
   }
 }

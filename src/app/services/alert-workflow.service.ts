@@ -32,6 +32,7 @@ export class AlertWorkflowService {
         areaName: (json['areaName'] as string) ?? null,
         creationLevel: (json['creationLevel'] as string) ?? null,
         islandWide: Boolean(json['islandWide']),
+        immediateRequested: Boolean(json['immediateRequested']),
       })),
     );
   }
@@ -63,6 +64,14 @@ export class AlertWorkflowService {
     const net = Net.post();
     net.url = this.api.getApiUrl('alertReject', alertId);
     net.body = { note };
+
+    return this.network.unwrap<AlertWorkflow>(net);
+  }
+
+  changeImmediate(alertId: string, immediate: boolean): Observable<AlertWorkflow> {
+    const net = Net.put();
+    net.url = this.api.getApiUrl('alertImmediate', alertId);
+    net.body = { immediate };
 
     return this.network.unwrap<AlertWorkflow>(net);
   }

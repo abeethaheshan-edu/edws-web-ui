@@ -9,20 +9,22 @@
 
 .flow__title {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #0b1c30;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
 }
 
 .flow__subtitle {
   margin: 0.25rem 0 0;
-  color: #6b7280;
+  color: var(--c-text-muted);
   font-size: 0.9rem;
 }
 
 .flow__state {
   padding: 1.25rem;
-  color: #6b7280;
+  color: var(--c-text-muted);
   font-size: 0.9rem;
 }
 
@@ -32,10 +34,10 @@
   align-items: center;
   margin-bottom: 0.75rem;
   padding: 0.65rem 0.9rem;
-  border: 1px solid #fbe3a1;
+  border: 1px solid var(--c-warning-border);
   border-radius: 0.6rem;
-  background-color: #fff8e6;
-  color: #92650a;
+  background-color: var(--c-warning-bg);
+  color: var(--c-warning);
   font-size: 0.85rem;
 }
 
@@ -51,23 +53,23 @@
   gap: 0.75rem;
   align-items: baseline;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #eceef5;
+  border: 1px solid var(--c-border-subtle);
   border-radius: 0.5rem;
   background-color: #fff;
 }
 
 .unassigned__code {
-  font-weight: 700;
-  color: #0b1c30;
+  font-weight: 600;
+  color: var(--c-text);
 }
 
 .unassigned__title {
   flex: 1;
-  color: #334155;
+  color: var(--c-text-muted);
 }
 
 .unassigned__meta {
-  color: #6b7280;
+  color: var(--c-text-muted);
   font-size: 0.8rem;
 }
 
@@ -79,7 +81,7 @@
 
 .team {
   padding: 1rem 1.1rem;
-  border: 1px solid #e6e9f2;
+  border: 1px solid var(--c-border-subtle);
   border-radius: 0.75rem;
   background-color: #fff;
 }
@@ -92,17 +94,15 @@
 }
 
 .team__level {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #2563eb;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--c-text-muted);
 }
 
 .team__area {
   font-size: 1rem;
   font-weight: 600;
-  color: #0b1c30;
+  color: var(--c-text);
 }
 
 .team__columns {
@@ -113,14 +113,13 @@
 
 .pool-col__title {
   margin: 0 0 0.5rem;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #6b7280;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--c-text-muted);
 }
 
 .pool-col__empty {
-  color: #9aa3b2;
+  color: var(--c-text-subtle);
   font-size: 0.82rem;
 }
 
@@ -131,9 +130,9 @@
   width: 100%;
   margin-bottom: 0.4rem;
   padding: 0.45rem 0.6rem;
-  border: 1px solid #e6e9f2;
+  border: 1px solid var(--c-border-subtle);
   border-radius: 0.5rem;
-  background-color: #f8fafc;
+  background-color: var(--c-surface-2);
   cursor: pointer;
   text-align: left;
 }
@@ -142,29 +141,29 @@
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  background-color: #22c55e;
+  background-color: var(--c-success-dot);
 }
 
 .member--away {
   opacity: 0.7;
 
   .member__dot {
-    background-color: #9aa3b2;
+    background-color: var(--c-text-subtle);
   }
 }
 
 .member__name {
   flex: 1;
   font-size: 0.85rem;
-  color: #0b1c30;
+  color: var(--c-text);
 }
 
 .member__pending {
   min-width: 1.4rem;
   padding: 0 0.35rem;
-  border-radius: 999px;
-  background-color: #e2e8f0;
-  color: #334155;
+  border-radius: var(--radius-sm);
+  background-color: var(--c-border-subtle);
+  color: var(--c-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
@@ -177,9 +176,9 @@
   bottom: 0;
   width: 22rem;
   padding: 1.25rem;
-  border-left: 1px solid #e6e9f2;
+  border-left: 1px solid var(--c-border-subtle);
   background-color: #fff;
-  box-shadow: -8px 0 24px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-lg);
   overflow-y: auto;
 }
 
@@ -193,11 +192,11 @@
 .log-panel__name {
   margin: 0;
   font-size: 1.05rem;
-  color: #0b1c30;
+  color: var(--c-text);
 }
 
 .log-panel__email {
-  color: #6b7280;
+  color: var(--c-text-muted);
   font-size: 0.8rem;
 }
 
@@ -206,7 +205,7 @@
   border: 0;
   border-radius: 0.5rem;
   background: none;
-  color: #6b7280;
+  color: var(--c-text-muted);
   cursor: pointer;
 }
 
@@ -221,28 +220,28 @@
   gap: 0.6rem;
   align-items: center;
   padding: 0.55rem 0;
-  border-bottom: 1px solid #f1f3f9;
+  border-bottom: 1px solid var(--c-border-subtle);
 }
 
 .log-list__dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background-color: #9aa3b2;
+  background-color: var(--c-text-subtle);
 }
 
 .log-list__dot--on {
-  background-color: #22c55e;
+  background-color: var(--c-success-dot);
 }
 
 .log-list__text {
   flex: 1;
   font-size: 0.85rem;
-  color: #334155;
+  color: var(--c-text-muted);
 }
 
 .log-list__at {
-  color: #9aa3b2;
+  color: var(--c-text-subtle);
   font-size: 0.75rem;
 }
 

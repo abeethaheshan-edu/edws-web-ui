@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
-import { DISTRICTS, PROVINCES } from '../../../../../shared/constants/reference-data';
-import { SelectOption } from '../../../../../shared/models/user-role.model';
+import { AuthSessionService } from '../../../../../core/auth/auth-session.service';
+import { DISTRICTS, districtsOf, PROVINCES } from '../../../../../shared/constants/reference-data';
+import { AdministrativeScope, SelectOption } from '../../../../../shared/models/user-role.model';
 import { SRI_LANKA_CENTER } from '../../../data/mock-alerts';
 import { AreaLocation, findAreaLocation } from '../../../data/sri-lanka-areas';
 import { AREA_SCOPE_OPTIONS, AreaScope, GeoPoint } from '../../../models/disaster-alert.model';
-import { formatArea, formatPeople } from '../../../models/polygon-geometry';
+import { formatArea } from '../../../models/polygon-geometry';
 import { AlertDraftStore } from '../../../services/alert-draft.store';
 
 @Component({
@@ -17,6 +18,7 @@ import { AlertDraftStore } from '../../../services/alert-draft.store';
 })
 export class AreaStepComponent {
   private readonly store = inject(AlertDraftStore);
+  private readonly session = inject(AuthSessionService);
 
   protected readonly form = this.store.form.controls.area;
   protected readonly scopeOptions = AREA_SCOPE_OPTIONS;
@@ -27,6 +29,30 @@ export class AreaStepComponent {
   protected readonly focus = signal<AreaLocation | null>(
     findAreaLocation(this.form.controls.scope.value, this.form.controls.areaName.value),
   );
+
+  protected readonly choosesAffectedDistricts = this.store.choosesAffectedDistricts;
+  protected readonly registeredHomes = this.store.registeredHomes;
+  protected readonly homesInside = computed(() => this.registeredHomes().filter((home) => home.insideBoundary).length);
+
+  protected readonly selectedDistricts = toSignal(this.form.controls.affectedDistricts.valueChanges, {
+    initialValue: this.form.controls.affectedDistricts.value,
+  });
+
+  protected readonly districtChoices = computed<SelectOption[]>(() => {
+    const selected = this.selectedDistricts();
+    return this.store
+      .allowedDistrictNames()
+      .filter((name) => !selected.includes(name))
+      .map((name) => ({ value: name, label: name }));
+  });
+
+  protected readonly isNationalDrawer = computed(
+    () => this.session.user()?.administrativeScope === AdministrativeScope.National,
+  );
+
+  protected readonly islandWide = toSignal(this.form.controls.islandWide.valueChanges, {
+    initialValue: this.form.controls.islandWide.value,
+  });
 
   private readonly scope = toSignal(this.form.controls.scope.valueChanges, {
     initialValue: this.form.controls.scope.value,
@@ -49,14 +75,23 @@ export class AreaStepComponent {
   };
 
   protected readonly formatArea = formatArea;
-  protected readonly formatPeople = formatPeople;
+
+  protected registryValue(value: number | null): string {
+    switch (this.summary().registryCountStatus) {
+      case 'loading':
+        return '…';
+      case 'ready':
+        return (value ?? 0).toLocaleString('en-US');
+      default:
+        return '—';
+    }
+  }
 
   protected onBoundaryChange(points: GeoPoint[]): void {
     this.boundary.set(points);
     this.form.controls.boundary.setValue(points);
     this.form.controls.boundary.markAsDirty();
     this.form.controls.boundary.markAsTouched();
-    console.log('[AreaStep] boundary updated', points);
   }
 
   protected onScopeChange(): void {
@@ -65,8 +100,28 @@ export class AreaStepComponent {
   }
 
   protected onAreaSelect(areaName: string): void {
-    const location = findAreaLocation(this.form.controls.scope.value, areaName);
-    this.focus.set(location);
-    console.log('[AreaStep] area focus', areaName, location);
+    const scope = this.form.controls.scope.value;
+    this.focus.set(findAreaLocation(scope, areaName));
+
+    if (scope === AreaScope.District && areaName) {
+      this.store.setAffectedDistricts([areaName.replace(/\s+district$/i, '')]);
+    }
+    if (scope === AreaScope.Province && areaName) {
+      this.store.setAffectedDistricts(districtsOf(areaName).map((district) => district.value));
+    }
+  }
+
+  protected addDistrict(event: Event): void {
+    const picker = event.target as HTMLSelectElement;
+    if (picker.value) {
+      this.store.setAffectedDistricts([...this.form.controls.affectedDistricts.value, picker.value]);
+    }
+    picker.value = '';
+  }
+
+  protected removeDistrict(districtName: string): void {
+    this.store.setAffectedDistricts(
+      this.form.controls.affectedDistricts.value.filter((selected) => selected !== districtName),
+    );
   }
 }

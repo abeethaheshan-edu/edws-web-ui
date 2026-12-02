@@ -54,7 +54,7 @@ export interface AdminTeam {
   drawerIds: string[];
 }
 
-export type ScopeFieldType = 'text' | 'select' | 'number';
+export type ScopeFieldType = 'text' | 'select' | 'number' | 'search';
 
 export interface ScopeFieldConfig {
   key: keyof ScopeDetails;

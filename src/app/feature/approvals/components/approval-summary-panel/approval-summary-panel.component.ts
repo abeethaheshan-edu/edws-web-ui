@@ -30,6 +30,17 @@ export class ApprovalSummaryPanelComponent {
     return ADMINISTRATIVE_SCOPE_LABELS[level as AdministrativeScope] ?? level;
   }
 
+  protected badgeOf(tone: string | undefined): string {
+    const variants: Record<string, string> = {
+      success: 'success',
+      warning: 'warning',
+      danger: 'danger',
+      info: 'info',
+      neutral: 'secondary',
+    };
+    return variants[tone ?? 'neutral'] ?? 'secondary';
+  }
+
   protected stageLabel(step: AlertStep): string {
     return step.stage === 'REVIEW' ? 'Review' : 'Approval';
   }

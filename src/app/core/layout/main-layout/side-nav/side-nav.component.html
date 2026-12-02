@@ -26,14 +26,16 @@
   </ul>
 
   <div class="side-nav__footer">
-    <button
-      type="button"
-      class="btn btn-primary side-nav__alert"
-      *hasAccess="emergencyElement"
-      (click)="onEmergencyAlert()"
-    >
-      <app-icon name="megaphone" [size]="18"></app-icon> Emergency Alert
-    </button>
+    @if (canStartEmergencyAlert()) {
+      <button
+        type="button"
+        class="btn btn-outline-danger side-nav__alert"
+        title="Start an island-wide alert"
+        (click)="onEmergencyAlert()"
+      >
+        <app-icon name="megaphone" [size]="18"></app-icon> Emergency Alert
+      </button>
+    }
 
     <button type="button" class="side-nav__logout" (click)="onLogout()">
       <app-icon name="logout" [size]="20"></app-icon> Logout

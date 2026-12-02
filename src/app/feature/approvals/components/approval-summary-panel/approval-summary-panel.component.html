@@ -1,14 +1,14 @@
 <div class="panel">
   <section class="card">
     <div class="card__status">
-      <span class="chip chip--{{ statusTones[workflow.status] || 'neutral' }}">
+      <span class="badge text-bg-{{ badgeOf(statusTones[workflow.status]) }}">
         {{ statusLabels[workflow.status] || workflow.status }}
       </span>
       @if (workflow.islandWide) {
-        <span class="chip chip--info">Island-wide</span>
+        <span class="badge text-bg-info">Island-wide</span>
       }
       @if (workflow.immediate) {
-        <span class="chip chip--danger">Immediate</span>
+        <span class="badge text-bg-danger">Immediate</span>
       }
     </div>
 
@@ -67,7 +67,7 @@
           <div class="step__body">
             <div class="step__head">
               <span class="step__stage">{{ stageLabel(step) }}</span>
-              <span class="chip chip--{{ stepStatusTones[step.status] || 'neutral' }}">{{ stepStatusLabel(step) }}</span>
+              <span class="badge text-bg-{{ badgeOf(stepStatusTones[step.status]) }}">{{ stepStatusLabel(step) }}</span>
             </div>
             <span class="step__scope">{{ levelLabel(step.level) }}{{ step.areaName ? ' · ' + step.areaName : '' }}</span>
 

@@ -4,17 +4,17 @@
   align-items: center;
   margin-bottom: 0.5rem;
   padding: 0.625rem 0.75rem;
-  border: 1px solid #eceef6;
+  border: 1px solid var(--c-border-subtle);
   border-radius: 0.625rem;
   cursor: pointer;
 
   &:hover {
-    border-color: #c9d8f7;
+    border-color: var(--c-border-strong);
   }
 
   &--selected {
-    border-color: #0047d3;
-    background-color: #f3f7ff;
+    border-color: var(--c-accent);
+    background-color: var(--c-accent-soft);
   }
 
   &__text {
@@ -27,20 +27,20 @@
   &__name {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #0b1c30;
+    color: var(--c-text);
   }
 
   &__meta {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--c-text-muted);
   }
 }
 
 .assign-empty {
   margin: 0;
   padding: 0.75rem;
-  border: 1px dashed #dfe3ee;
+  border: 1px dashed var(--c-border);
   border-radius: 0.625rem;
-  color: #6b7280;
+  color: var(--c-text-muted);
   font-size: 0.8125rem;
 }

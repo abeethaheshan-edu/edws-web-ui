@@ -1,3 +1,14 @@
+<ng-template #resultRow let-result="result" let-term="term">
+  @if (isAddRow(result)) {
+    <span class="search-select__add">
+      <app-icon name="plus" [size]="16"></app-icon>
+      <span>{{ addLabel }} "<strong>{{ addTerm(result) }}</strong>"</span>
+    </span>
+  } @else {
+    <ngb-highlight [result]="result" [term]="term"></ngb-highlight>
+  }
+</ng-template>
+
 <div class="search-select">
   <input
     #field
@@ -13,6 +24,8 @@
     [ngbTypeahead]="search"
     [editable]="false"
     [focusFirst]="false"
+    [resultTemplate]="resultRow"
+    (selectItem)="onSelectItem($event)"
     (ngModelChange)="onModelChange($event)"
     (focus)="focus$.next(field.value)"
     (click)="click$.next(field.value)"

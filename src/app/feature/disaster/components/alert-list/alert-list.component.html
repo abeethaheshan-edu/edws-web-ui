@@ -5,7 +5,12 @@
       <p class="page__subtitle">Create, review and publish early warnings</p>
     </div>
 
-    <button type="button" class="btn btn-primary new-alert" (click)="createAlert()">
+    <button
+      type="button"
+      class="btn btn-primary new-alert"
+      *hasAccess="'DISASTER_ALERT'; action: 'CREATE'"
+      (click)="createAlert()"
+    >
       <app-icon name="plus" [size]="18"></app-icon> New Alert
     </button>
   </header>
@@ -45,7 +50,7 @@
     emptyMessage="Adjust the filters, or create a new alert."
   >
     @for (alert of visibleAlerts(); track alert.id) {
-      <app-data-table-row [columns]="columns" [clickable]="true" (rowClick)="editAlert(alert)">
+      <app-data-table-row [columns]="columns" [clickable]="true" (rowClick)="openAlert(alert)">
         <div class="cell">
           <span class="alert-title">{{ alert.title }}</span>
           <span class="alert-reference">{{ alert.referenceCode }}</span>
@@ -61,9 +66,14 @@
           </span>
         </div>
 
-        <div class="cell cell--muted area">
+        <div class="cell cell__icon-text">
           <app-icon name="map-pin" [size]="15"></app-icon>
-          {{ areaLabel(alert) }}
+          <span class="cell--stack">
+            <span class="cell__primary">{{ alert.area.areaName || '—' }}</span>
+            @if (areaSize(alert)) {
+              <span class="cell__secondary">{{ areaSize(alert) }}</span>
+            }
+          </span>
         </div>
 
         <div class="cell">
@@ -87,15 +97,16 @@
             <button type="button" ngbDropdownItem (click)="openWorkflow(alert)">
               <app-icon name="shield-check" [size]="16"></app-icon> Approval workflow
             </button>
-            <button type="button" ngbDropdownItem (click)="editAlert(alert)">
-              <app-icon name="edit" [size]="16"></app-icon> Edit alert
-            </button>
-            <button type="button" ngbDropdownItem (click)="publishAlert(alert)">
-              <app-icon name="megaphone" [size]="16"></app-icon> Publish alert
-            </button>
-            <button type="button" ngbDropdownItem class="text-danger" (click)="deleteAlert(alert)">
-              <app-icon name="trash" [size]="16"></app-icon> Delete alert
-            </button>
+            @if (canEdit(alert)) {
+              <button type="button" ngbDropdownItem (click)="editAlert(alert)">
+                <app-icon name="edit" [size]="16"></app-icon> Edit alert
+              </button>
+            }
+            @if (canDelete(alert)) {
+              <button type="button" ngbDropdownItem class="text-danger" (click)="deleteAlert(alert)">
+                <app-icon name="trash" [size]="16"></app-icon> Delete draft
+              </button>
+            }
           </div>
         </div>
       </app-data-table-row>

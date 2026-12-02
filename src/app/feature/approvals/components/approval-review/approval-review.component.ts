@@ -119,6 +119,10 @@ export class ApprovalReviewComponent implements OnInit, OnDestroy {
     this.note = '';
   }
 
+  protected onRouteChange(workflow: AlertWorkflow): void {
+    this.workflow.set(workflow);
+  }
+
   protected back(): void {
     void this.router.navigate(['/dashboard']);
   }

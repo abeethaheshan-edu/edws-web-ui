@@ -18,8 +18,11 @@ export enum AlertSeverity {
 
 export enum AlertStatus {
   Draft = 'DRAFT',
-  PendingReview = 'PENDING_REVIEW',
-  Published = 'PUBLISHED',
+  Pending = 'PENDING',
+  WaitingForApprover = 'WAITING_FOR_APPROVER',
+  RevisionRequested = 'REVISION_REQUESTED',
+  Approved = 'APPROVED',
+  Rejected = 'REJECTED',
   Closed = 'CLOSED',
 }
 
@@ -36,11 +39,15 @@ export interface GeoPoint {
 }
 
 export interface AffectedArea {
+  islandWide: boolean;
   scope: AreaScope | '';
   areaName: string;
-
   boundary: GeoPoint[];
+  affectedDistricts: string[];
 }
+
+export const ISLAND_WIDE_AREA_NAME = 'Island-wide';
+export const ISLAND_WIDE_COVERAGE = 'island-wide';
 
 export interface ImpactAssessment {
   estimatedPopulation: number | null;
@@ -61,11 +68,13 @@ export interface DisasterAlert {
 
   attachments: FileAttachment[];
   area: AffectedArea;
+  immediateRequested: boolean;
   impact: ImpactAssessment;
   updatedAt: string;
+  editable: boolean;
 }
 
-export type DisasterAlertDraft = Omit<DisasterAlert, 'id' | 'referenceCode' | 'status' | 'updatedAt'>;
+export type DisasterAlertDraft = Omit<DisasterAlert, 'id' | 'referenceCode' | 'status' | 'updatedAt' | 'editable'>;
 
 export const DISASTER_TYPE_OPTIONS: SelectOption<DisasterType>[] = [
   { value: DisasterType.Flood, label: 'Flood' },
@@ -118,16 +127,4 @@ export const AREA_SCOPE_OPTIONS: SelectOption<AreaScope>[] = [
   { value: AreaScope.GnDivision, label: 'GN Division' },
 ];
 
-export const ALERT_STATUS_LABELS: Record<AlertStatus, string> = {
-  [AlertStatus.Draft]: 'Draft',
-  [AlertStatus.PendingReview]: 'Pending Review',
-  [AlertStatus.Published]: 'Published',
-  [AlertStatus.Closed]: 'Closed',
-};
-
-export const ALERT_STATUS_TONE: Record<AlertStatus, 'neutral' | 'warning' | 'success' | 'info'> = {
-  [AlertStatus.Draft]: 'neutral',
-  [AlertStatus.PendingReview]: 'warning',
-  [AlertStatus.Published]: 'success',
-  [AlertStatus.Closed]: 'info',
-};
+export { ALERT_STATUS_LABELS, ALERT_STATUS_TONE } from '../../../shared/models/alert-workflow.model';

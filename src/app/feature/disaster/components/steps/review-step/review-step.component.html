@@ -28,13 +28,15 @@
           </div>
         }
       </dl>
-      <p
-        class="review-card__state"
-        [class.review-card__state--valid]="summary().boundaryValidated"
-      >
-        <app-icon [name]="summary().boundaryValidated ? 'shield-check' : 'alert-triangle'" [size]="16"></app-icon>
-        {{ summary().boundaryValidated ? 'Boundary validated' : 'Boundary still missing' }}
-      </p>
+      @if (!summary().islandWide) {
+        <p
+          class="review-card__state"
+          [class.review-card__state--valid]="summary().boundaryValidated"
+        >
+          <app-icon [name]="summary().boundaryValidated ? 'check-circle' : 'alert-circle'" [size]="16"></app-icon>
+          {{ summary().boundaryValidated ? 'Boundary validated' : 'Boundary still missing' }}
+        </p>
+      }
     </article>
 
     <article class="review-card">

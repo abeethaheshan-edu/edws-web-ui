@@ -1,14 +1,32 @@
 <section class="step" [formGroup]="form">
   <header class="step__header">
     <h2 class="step__title">Impact Assessment</h2>
-    <p class="step__subtitle">Numbers published with the alert. Estimates from the drawn area are filled in for you.</p>
+    <p class="step__subtitle">Numbers published with the alert. Counts from the citizen registry are filled in for you.</p>
   </header>
 
-  @if (summary().boundaryValidated) {
+  @if (summary().boundaryValidated || summary().islandWide) {
     <div class="estimate-note">
       <app-icon name="info" [size]="18"></app-icon>
-      <span>Boundary covers {{ summary().landAreaSqKm | number: '1.0-0' }} km².</span>
-      <button type="button" class="btn btn-link p-0" (click)="applyEstimates()">Recalculate from area</button>
+      @switch (summary().registryCountStatus) {
+        @case ('ready') {
+          <span>
+            The citizen registry has {{ summary().registeredPeople | number }} people in
+            {{ summary().registeredHouseholds | number }} households
+            @if (summary().islandWide) {
+              across the whole island.
+            } @else {
+              inside the boundary ({{ summary().landAreaSqKm | number: '1.0-1' }} km²).
+            }
+          </span>
+          <button type="button" class="btn btn-link p-0" (click)="applyRegistryCounts()">Use registry counts</button>
+        }
+        @case ('failed') {
+          <span>Registered citizens could not be counted. Enter the numbers yourself.</span>
+        }
+        @default {
+          <span>Counting registered citizens…</span>
+        }
+      }
     </div>
   }
 

@@ -7,6 +7,7 @@ import {
   DisasterAlertDraft,
   DisasterType,
   GeoPoint,
+  ISLAND_WIDE_AREA_NAME,
 } from './disaster-alert.model';
 
 export function toAlert(json: Record<string, unknown>): DisasterAlert {
@@ -20,6 +21,7 @@ export function toAlert(json: Record<string, unknown>): DisasterAlert {
     type: (json['type'] as DisasterType) ?? DisasterType.Flood,
     severity: (json['severity'] as AlertSeverity) ?? AlertSeverity.Level1To3,
     status: (json['status'] as AlertStatus) ?? AlertStatus.Draft,
+    editable: Boolean(json['editable']),
     description: (json['description'] as string) ?? '',
     attachments: attachments.map((item) => ({
       id: (item['id'] as string) ?? '',
@@ -28,10 +30,13 @@ export function toAlert(json: Record<string, unknown>): DisasterAlert {
       type: (item['type'] as string) ?? '',
     })) as FileAttachment[],
     area: {
+      islandWide: Boolean(json['islandWide']),
+      affectedDistricts: (json['affectedDistrictNames'] as string[] | undefined) ?? [],
       scope: (json['areaScope'] as AreaScope) ?? '',
       areaName: (json['areaName'] as string) ?? '',
       boundary: boundary.map((point) => ({ lat: point['lat'], lng: point['lng'] })) as GeoPoint[],
     },
+    immediateRequested: Boolean(json['immediateRequested']),
     impact: {
       estimatedPopulation: numberOrNull(json['estimatedPopulation']),
       criticalInfrastructure: numberOrNull(json['criticalInfrastructure']),
@@ -44,6 +49,8 @@ export function toAlert(json: Record<string, unknown>): DisasterAlert {
 }
 
 export function toAlertRequest(draft: DisasterAlertDraft): Record<string, unknown> {
+  const islandWide = draft.area.islandWide;
+
   return {
     title: draft.title,
     type: draft.type,
@@ -55,9 +62,12 @@ export function toAlertRequest(draft: DisasterAlertDraft): Record<string, unknow
       size: file.size,
       type: file.type,
     })),
-    areaScope: draft.area.scope || null,
-    areaName: draft.area.areaName,
-    boundary: draft.area.boundary.map((point) => ({ lat: point.lat, lng: point.lng })),
+    islandWide: islandWide,
+    immediateRequested: !islandWide && draft.immediateRequested,
+    areaScope: islandWide ? null : draft.area.scope || null,
+    areaName: islandWide ? ISLAND_WIDE_AREA_NAME : draft.area.areaName,
+    boundary: islandWide ? [] : draft.area.boundary.map((point) => ({ lat: point.lat, lng: point.lng })),
+    affectedDistricts: islandWide ? [] : draft.area.affectedDistricts,
     estimatedPopulation: draft.impact.estimatedPopulation,
     criticalInfrastructure: draft.impact.criticalInfrastructure,
     displacedFamilies: draft.impact.displacedFamilies,

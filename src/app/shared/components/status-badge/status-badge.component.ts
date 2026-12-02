@@ -11,4 +11,16 @@ export type BadgeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 export class StatusBadgeComponent {
   @Input({ required: true }) label = '';
   @Input() tone: BadgeTone = 'neutral';
+
+  private static readonly variants: Record<BadgeTone, string> = {
+    success: 'success',
+    warning: 'warning',
+    danger: 'danger',
+    info: 'info',
+    neutral: 'secondary',
+  };
+
+  protected get variant(): string {
+    return StatusBadgeComponent.variants[this.tone] ?? 'secondary';
+  }
 }

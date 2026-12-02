@@ -2,8 +2,7 @@
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
-  padding: 0.7rem 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .official {
@@ -18,14 +17,14 @@
   }
 
   &__name {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #0b1c30;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--c-text);
   }
 
   &__email {
-    font-size: 0.75rem;
-    color: #6b7280;
+    font-size: 0.8125rem;
+    color: var(--c-text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -40,19 +39,19 @@
 .activity__ip {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.6875rem;
-  color: #9aa1b1;
+  color: var(--c-text-subtle);
 }
 
 .row-menu {
   padding: 0.25rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: none;
-  color: #6b7280;
+  color: var(--c-text-subtle);
 
   &:hover {
-    background-color: #f2f5fc;
-    color: #0b1c30;
+    background-color: var(--c-surface-3);
+    color: var(--c-text);
   }
 
   &::after {

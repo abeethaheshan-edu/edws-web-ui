@@ -14,33 +14,26 @@ export const PROVINCES: SelectOption[] = [
   { value: 'Sabaragamuwa', label: 'Sabaragamuwa Province' },
 ];
 
-export const DISTRICTS: SelectOption[] = [
-  'Colombo',
-  'Gampaha',
-  'Kalutara',
-  'Kandy',
-  'Matale',
-  'Nuwara Eliya',
-  'Galle',
-  'Matara',
-  'Hambantota',
-  'Jaffna',
-  'Kilinochchi',
-  'Mannar',
-  'Vavuniya',
-  'Mullaitivu',
-  'Batticaloa',
-  'Ampara',
-  'Trincomalee',
-  'Kurunegala',
-  'Puttalam',
-  'Anuradhapura',
-  'Polonnaruwa',
-  'Badulla',
-  'Monaragala',
-  'Ratnapura',
-  'Kegalle',
-].map((name) => ({ value: name, label: name }));
+export const DISTRICTS_BY_PROVINCE: Record<string, string[]> = {
+  Western: ['Colombo', 'Gampaha', 'Kalutara'],
+  Central: ['Kandy', 'Matale', 'Nuwara Eliya'],
+  Southern: ['Galle', 'Matara', 'Hambantota'],
+  Northern: ['Jaffna', 'Kilinochchi', 'Mannar', 'Vavuniya', 'Mullaitivu'],
+  Eastern: ['Batticaloa', 'Ampara', 'Trincomalee'],
+  'North Western': ['Kurunegala', 'Puttalam'],
+  'North Central': ['Anuradhapura', 'Polonnaruwa'],
+  Uva: ['Badulla', 'Monaragala'],
+  Sabaragamuwa: ['Ratnapura', 'Kegalle'],
+};
+
+export const DISTRICTS: SelectOption[] = Object.values(DISTRICTS_BY_PROVINCE)
+  .flat()
+  .map((name) => ({ value: name, label: name }));
+
+export function districtsOf(province: string): SelectOption[] {
+  const names = DISTRICTS_BY_PROVINCE[province];
+  return names ? names.map((name) => ({ value: name, label: name })) : DISTRICTS;
+}
 
 export const DEPARTMENTS: SelectOption[] = [
   { value: 'Disaster Management Centre', label: 'Disaster Management Centre' },
@@ -73,16 +66,16 @@ const DISTRICT_FIELD: ScopeFieldConfig = {
 const DS_DIVISION_FIELD: ScopeFieldConfig = {
   key: 'dsDivision',
   label: 'Divisional Secretariat',
-  type: 'text',
-  placeholder: 'e.g. Bope-Poddala',
+  type: 'search',
+  placeholder: 'Search divisional secretariat',
   required: true,
 };
 
 const GN_DIVISION_FIELD: ScopeFieldConfig = {
   key: 'gnDivision',
   label: 'GN Division',
-  type: 'text',
-  placeholder: 'e.g. Poddala North',
+  type: 'search',
+  placeholder: 'Search GN division',
   required: true,
 };
 

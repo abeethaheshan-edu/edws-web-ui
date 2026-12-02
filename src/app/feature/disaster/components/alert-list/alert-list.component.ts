@@ -1,14 +1,11 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { ACCESS_ELEMENTS } from '../../../../core/access/access-policy.model';
+import { PermissionService } from '../../../../core/access/permission.service';
 
 import { DEFAULT_PAGE_SIZE, PageState, TableColumn } from '../../../../shared/models/table.model';
 import { PopupService } from '../../../../shared/popup/popup.service';
 import { UiLoaderService } from '../../../../shared/ui-loader/ui-loader.service';
-import {
-  PublishAlertData,
-  PublishAlertPopupComponent,
-  PublishAlertResult,
-} from '../publish-alert-popup/publish-alert-popup.component';
 import { ToastService } from '../../../../shared/services/toast.service';
 import {
   ALERT_STATUS_LABELS,
@@ -40,6 +37,7 @@ interface AlertFilter {
 export class AlertListComponent implements OnInit {
   private readonly store = inject(AlertStore);
   private readonly router = inject(Router);
+  private readonly permissions = inject(PermissionService);
   private readonly popup = inject(PopupService);
   private readonly toast = inject(ToastService);
   private readonly loader = inject(UiLoaderService);
@@ -53,10 +51,10 @@ export class AlertListComponent implements OnInit {
   protected readonly statuses = Object.values(AlertStatus);
 
   protected readonly columns: TableColumn[] = [
-    { key: 'alert', header: 'Alert', width: 'minmax(14rem, 2.2fr)' },
+    { key: 'alert', header: 'Alert', width: 'minmax(14rem, 2fr)' },
     { key: 'type', header: 'Type', width: 'minmax(7rem, 1fr)' },
     { key: 'severity', header: 'Severity', width: 'minmax(7rem, 0.9fr)' },
-    { key: 'area', header: 'Affected Area', width: 'minmax(9rem, 1.2fr)' },
+    { key: 'area', header: 'Affected Area', width: 'minmax(11rem, 1.4fr)' },
     { key: 'status', header: 'Status', width: 'minmax(7rem, 0.9fr)' },
     { key: 'updated', header: 'Updated', width: 'minmax(7rem, 1fr)' },
     { key: 'actions', header: '', width: '3rem', align: 'end' },
@@ -105,8 +103,29 @@ export class AlertListComponent implements OnInit {
     return area ? `${alert.area.areaName} · ${formatArea(area)}` : alert.area.areaName || '—';
   }
 
+  protected areaSize(alert: DisasterAlert): string {
+    const area = polygonAreaSqKm(alert.area.boundary);
+    return area ? formatArea(area) : '';
+  }
+
   protected createAlert(): void {
     void this.router.navigate(['/disasters/new']);
+  }
+
+  protected canEdit(alert: DisasterAlert): boolean {
+    return alert.editable && this.permissions.can(ACCESS_ELEMENTS.disasterAlert, 'EDIT');
+  }
+
+  protected canDelete(alert: DisasterAlert): boolean {
+    return alert.status === AlertStatus.Draft && this.permissions.can(ACCESS_ELEMENTS.disasterAlert, 'EDIT');
+  }
+
+  protected openAlert(alert: DisasterAlert): void {
+    if (this.canEdit(alert)) {
+      this.editAlert(alert);
+    } else {
+      this.openWorkflow(alert);
+    }
   }
 
   protected editAlert(alert: DisasterAlert): void {
@@ -115,39 +134,6 @@ export class AlertListComponent implements OnInit {
 
   protected openWorkflow(alert: DisasterAlert): void {
     void this.router.navigate(['/disasters', alert.id, 'workflow']);
-  }
-
-  protected publishAlert(alert: DisasterAlert): void {
-    this.popup
-      .open<PublishAlertData, PublishAlertResult>(PublishAlertPopupComponent, {
-        title: 'Publish alert',
-        subtitle: 'Send this alert to the public channels',
-        data: { referenceCode: alert.referenceCode, title: alert.title },
-        actions: [
-          { id: 'cancel', label: 'Cancel', variant: 'outline' },
-          { id: 'submit', label: 'Publish', variant: 'primary' },
-        ],
-      })
-      .afterClosed()
-      .subscribe((result) => {
-        if (!result) {
-          return;
-        }
-
-        console.log('[AlertList] publish', alert.id, result);
-        this.loader.show('Publishing alert...');
-
-        this.store.publish(alert.id, result.note).subscribe({
-          next: () => {
-            this.loader.hide();
-            this.toast.success('Alert published', `${alert.referenceCode} is now live.`);
-          },
-          error: (error: ApiError) => {
-            this.loader.hide();
-            this.toast.error('Publish failed', error?.message ?? 'Please try again.');
-          },
-        });
-      });
   }
 
   protected deleteAlert(alert: DisasterAlert): void {

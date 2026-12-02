@@ -82,6 +82,7 @@ export interface AlertHeader {
   areaName: string | null;
   creationLevel: string | null;
   islandWide: boolean;
+  immediateRequested: boolean;
 }
 
 export interface AlertDocumentInfo {
@@ -130,6 +131,7 @@ export const ACTION_LABELS: Record<string, string> = {
   REQUEST_REVISION: 'Request revision',
   REJECT: 'Reject',
   ACKNOWLEDGE: 'Acknowledge',
+  IMMEDIATE_CHANGED: 'Release route changed',
 };
 
 export function stepTitle(step: AlertStep): string {

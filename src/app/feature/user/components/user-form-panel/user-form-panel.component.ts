@@ -1,9 +1,12 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { NgbActiveOffcanvas } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 
 import { AuthSessionService } from '../../../../core/auth/auth-session.service';
-import { DEPARTMENTS, SCOPE_FIELDS } from '../../../../shared/constants/reference-data';
+import { ApiError } from '../../../../core/net/api-error.model';
+import { AreaService } from '../../../../services/area.service';
+import { DEPARTMENTS, districtsOf, SCOPE_FIELDS } from '../../../../shared/constants/reference-data';
 import {
   ACCESS_ROLE_OPTIONS,
   AdministrativeScope,
@@ -13,9 +16,31 @@ import {
   UserRole,
 } from '../../../../shared/models/user-role.model';
 import { ScopeFieldConfig, SystemUser, UserFormValue } from '../../../../shared/models/user.model';
+import { ToastService } from '../../../../shared/services/toast.service';
 import { CustomValidators } from '../../../../shared/validators/custom-validators';
 
 export type UserPanelMode = 'create' | 'edit' | 'view';
+
+type AreaKey = 'dsDivision' | 'gnDivision';
+
+interface AreaLookup {
+  options: SelectOption[];
+  loading: boolean;
+  adding: boolean;
+  request?: Subscription;
+}
+
+const DS_EDITOR_ROLES: string[] = [UserRole.SuperAdmin, UserRole.Admin, UserRole.ProvinceAdmin, UserRole.DistrictAdmin];
+
+const AREA_EDITOR_ROLES: Record<AreaKey, string[]> = {
+  dsDivision: DS_EDITOR_ROLES,
+  gnDivision: [...DS_EDITOR_ROLES, UserRole.DivisionAdmin],
+};
+
+const AREA_NOUNS: Record<AreaKey, string> = {
+  dsDivision: 'divisions',
+  gnDivision: 'GN divisions',
+};
 
 interface RoleChoice extends SelectOption<UserRole> {
   level: AdministrativeScope;
@@ -58,9 +83,11 @@ const CREATION_MATRIX: Record<string, Array<{ role: UserRole; level: Administrat
   templateUrl: './user-form-panel.component.html',
   styleUrl: './user-form-panel.component.scss',
 })
-export class UserFormPanelComponent implements OnInit {
+export class UserFormPanelComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly session = inject(AuthSessionService);
+  private readonly areas = inject(AreaService);
+  private readonly toast = inject(ToastService);
   protected readonly offcanvas = inject(NgbActiveOffcanvas);
 
   @Input() mode: UserPanelMode = 'create';
@@ -73,8 +100,14 @@ export class UserFormPanelComponent implements OnInit {
 
   protected roleOptions: RoleChoice[] = [];
   protected scopeFields: ScopeFieldConfig[] = [];
+  protected districtOptions: SelectOption[] = districtsOf('');
+  protected readonly lookups: Record<AreaKey, AreaLookup> = {
+    dsDivision: { options: [], loading: false, adding: false },
+    gnDivision: { options: [], loading: false, adding: false },
+  };
 
   private levelByRole = new Map<UserRole, AdministrativeScope>();
+  private scopeWatch = new Subscription();
 
   protected readonly form = this.fb.nonNullable.group({
     scope: ['', [Validators.required]],
@@ -119,6 +152,12 @@ export class UserFormPanelComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.scopeWatch.unsubscribe();
+    this.lookups.dsDivision.request?.unsubscribe();
+    this.lookups.gnDivision.request?.unsubscribe();
+  }
+
   protected get isReadOnly(): boolean {
     return this.mode === 'view';
   }
@@ -151,6 +190,73 @@ export class UserFormPanelComponent implements OnInit {
 
   protected scopeControl(key: string): FormControl<string> {
     return this.scopeForm.get(key) as FormControl<string>;
+  }
+
+  protected optionsFor(field: ScopeFieldConfig): SelectOption[] {
+    return field.key === 'district' ? this.districtOptions : (field.options ?? []);
+  }
+
+  protected lookup(field: ScopeFieldConfig): AreaLookup {
+    return this.lookups[field.key as AreaKey];
+  }
+
+  protected searchPlaceholder(field: ScopeFieldConfig): string {
+    const parent = this.missingParent(field.key as AreaKey);
+    if (parent) {
+      return `Select a ${parent} first`;
+    }
+    return this.lookup(field).loading ? 'Loading...' : field.placeholder;
+  }
+
+  protected canEdit(field: ScopeFieldConfig): boolean {
+    return AREA_EDITOR_ROLES[field.key as AreaKey].includes(this.session.user()?.role ?? '');
+  }
+
+  protected canAdd(field: ScopeFieldConfig): boolean {
+    return this.canEdit(field) && !this.missingParent(field.key as AreaKey) && !this.lookup(field).adding;
+  }
+
+  protected searchHint(field: ScopeFieldConfig): string {
+    const key = field.key as AreaKey;
+    const lookup = this.lookups[key];
+    if (this.missingParent(key) || lookup.loading) {
+      return '';
+    }
+    const parent = key === 'dsDivision' ? `${this.areaValue('district')} district` : this.areaValue('dsDivision');
+    return `${lookup.options.length} ${AREA_NOUNS[key]} in ${parent}.`;
+  }
+
+  protected addArea(field: ScopeFieldConfig, name: string): void {
+    const key = field.key as AreaKey;
+    const lookup = this.lookups[key];
+    const parent = this.missingParent(key);
+    if (parent) {
+      this.toast.warning(`Select a ${parent} first`, `${field.label} needs its parent area.`);
+      return;
+    }
+
+    const district = this.areaValue('district');
+    const request =
+      key === 'dsDivision'
+        ? this.areas.createDsDivision(name, district)
+        : this.areas.createGnDivision(name, district, this.areaValue('dsDivision'));
+
+    lookup.adding = true;
+    request.subscribe({
+      next: (option) => {
+        lookup.adding = false;
+        if (!lookup.options.some((item) => item.label === option.label)) {
+          lookup.options = [...lookup.options, option].sort((a, b) => a.label.localeCompare(b.label));
+        }
+        this.scopeControl(key).setValue(option.label);
+        this.scopeControl(key).markAsTouched();
+        this.toast.success(`${field.label} added`, `${option.label} is now on the list.`);
+      },
+      error: (error: ApiError) => {
+        lookup.adding = false;
+        this.toast.error(`Could not add the ${field.label.toLowerCase()}`, error?.message ?? 'Please try again.');
+      },
+    });
   }
 
   protected adminOptionLabel(admin: SystemUser): string {
@@ -243,9 +349,103 @@ export class UserFormPanelComponent implements OnInit {
       );
     }
 
+    this.watchArea();
+
     if (this.isReadOnly) {
       this.scopeForm.disable();
     }
+  }
+
+  private watchArea(): void {
+    this.scopeWatch.unsubscribe();
+    this.scopeWatch = new Subscription();
+
+    const province = this.scopeForm.get('province');
+    const district = this.scopeForm.get('district');
+    const dsDivision = this.scopeForm.get('dsDivision');
+
+    this.districtOptions = districtsOf(province?.value ?? '');
+
+    if (province && district) {
+      this.scopeWatch.add(
+        province.valueChanges.subscribe((value: string) => {
+          this.districtOptions = districtsOf(value);
+          if (district.value && !this.districtOptions.some((option) => option.value === district.value)) {
+            district.setValue('');
+          }
+        }),
+      );
+    }
+
+    if (district && dsDivision) {
+      this.scopeWatch.add(district.valueChanges.subscribe(() => this.loadArea('dsDivision')));
+      this.loadArea('dsDivision');
+    }
+
+    if (dsDivision && this.scopeForm.get('gnDivision')) {
+      this.scopeWatch.add(dsDivision.valueChanges.subscribe(() => this.loadArea('gnDivision')));
+      this.loadArea('gnDivision');
+    }
+  }
+
+  private areaValue(key: string): string {
+    return (this.scopeForm.get(key)?.value as string) ?? '';
+  }
+
+  private missingParent(key: AreaKey): string {
+    if (!this.areaValue('district')) {
+      return 'district';
+    }
+    if (key === 'gnDivision' && !this.areaValue('dsDivision')) {
+      return 'divisional secretariat';
+    }
+    return '';
+  }
+
+  private loadArea(key: AreaKey): void {
+    const lookup = this.lookups[key];
+    const control = this.scopeForm.get(key);
+    lookup.request?.unsubscribe();
+
+    if (!control) {
+      return;
+    }
+
+    if (this.missingParent(key)) {
+      lookup.options = [];
+      lookup.loading = false;
+      if (control.value && !this.isReadOnly) {
+        control.setValue('');
+      }
+      return;
+    }
+
+    const district = this.areaValue('district');
+    const source =
+      key === 'dsDivision'
+        ? this.areas.dsDivisions(district)
+        : this.areas.gnDivisions(district, this.areaValue('dsDivision'));
+
+    lookup.loading = true;
+    lookup.request = source.subscribe({
+      next: (options) => {
+        lookup.loading = false;
+        lookup.options = options;
+        const current = (control.value as string) ?? '';
+        if (current && !options.some((option) => option.label === current)) {
+          if (this.isReadOnly) {
+            lookup.options = [...options, { value: current, label: current }];
+          } else {
+            control.setValue('');
+          }
+        }
+      },
+      error: (error: ApiError) => {
+        lookup.loading = false;
+        lookup.options = [];
+        this.toast.error('Could not load the area list', error?.message ?? 'Please try again.');
+      },
+    });
   }
 
   private syncReportsTo(role: UserRole | ''): void {

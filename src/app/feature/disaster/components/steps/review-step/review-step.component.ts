@@ -7,7 +7,7 @@ import {
   DisasterType,
   SEVERITY_OPTIONS,
 } from '../../../models/disaster-alert.model';
-import { formatArea, formatPeople } from '../../../models/polygon-geometry';
+import { formatArea } from '../../../models/polygon-geometry';
 
 interface ReviewRow {
   label: string;
@@ -45,22 +45,36 @@ export class ReviewStepComponent {
     const scope = AREA_SCOPE_OPTIONS.find((option) => option.value === area.scope);
     const summary = this.summary();
 
-    return [
+    if (area.islandWide) {
+      return [
+        { label: 'Coverage', value: 'Whole island' },
+        { label: 'Approval', value: 'National Approver only' },
+      ];
+    }
+
+    const rows: ReviewRow[] = [
+      { label: 'Coverage', value: 'Specific area' },
       { label: 'Administrative Scope', value: scope?.label ?? '—' },
       { label: 'Specific Area', value: area.areaName || '—' },
       { label: 'Selected Land Area', value: formatArea(summary.landAreaSqKm) },
       { label: 'Boundary Points', value: summary.vertexCount ? `${summary.vertexCount} points` : 'Not drawn' },
     ];
+
+    if (this.store.choosesAffectedDistricts) {
+      rows.splice(3, 0, { label: 'Affected Districts', value: area.affectedDistricts.join(', ') || '—' });
+    }
+    if (area.immediateRequested) {
+      rows.push({ label: 'Immediate Release', value: 'Requested' });
+    }
+    return rows;
   });
 
   protected readonly impactRows = computed<ReviewRow[]>(() => {
     const impact = this.store.form.controls.impact.getRawValue();
-    console.log(impact , "DETSILD");
-    
     return [
       {
-        label: 'Estimated Population',
-        value: impact.estimatedPopulation === null ? '—' : formatPeople(impact.estimatedPopulation),
+        label: 'Population Affected',
+        value: impact.estimatedPopulation === null ? '—' : impact.estimatedPopulation.toLocaleString('en-US'),
       },
       { label: 'Critical Infrastructure', value: this.orDash(impact.criticalInfrastructure) },
       { label: 'Displaced Families', value: this.orDash(impact.displacedFamilies) },

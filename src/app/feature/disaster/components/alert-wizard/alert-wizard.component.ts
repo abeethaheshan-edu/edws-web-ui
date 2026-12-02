@@ -5,7 +5,7 @@ import { WizardAction } from '../../../../shared/models/wizard.model';
 import { PopupService } from '../../../../shared/popup/popup.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { ALERT_WIZARD_STEPS } from '../../models/alert-wizard-steps';
-import { AlertStatus, DisasterAlert } from '../../models/disaster-alert.model';
+import { AlertStatus, DisasterAlert, ISLAND_WIDE_COVERAGE } from '../../models/disaster-alert.model';
 import { AlertDraftStore } from '../../services/alert-draft.store';
 import { AlertStore } from '../../services/alert-store.service';
 import { ApiError } from '../../../../core/net/api-error.model';
@@ -65,6 +65,9 @@ export class AlertWizardComponent implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
+      if (this.route.snapshot.queryParamMap.get('coverage') === ISLAND_WIDE_COVERAGE) {
+        this.draft.startIslandWide();
+      }
       return;
     }
 
@@ -73,6 +76,14 @@ export class AlertWizardComponent implements OnInit {
     this.alerts.getById(id).subscribe({
       next: (alert) => {
         this.loader.hide();
+        if (!alert.editable) {
+          this.toast.info(
+            'This alert cannot be edited',
+            `${alert.referenceCode} is already in the approval workflow. It can be edited only when it is returned to you.`,
+          );
+          void this.router.navigate(['/disasters', alert.id, 'workflow']);
+          return;
+        }
         this.editing = alert;
         this.draft.loadFrom(alert);
         this.completedIndexes.set(this.steps.map((_, index) => index));
@@ -190,7 +201,7 @@ export class AlertWizardComponent implements OnInit {
       return;
     }
 
-    this.save(AlertStatus.PendingReview);
+    this.save(AlertStatus.Pending);
   }
 
   private validateStep(index: number): boolean {

@@ -46,12 +46,6 @@ export class AlertStore {
       .pipe(tap((alert) => this.items.update((list) => list.map((item) => (item.id === alertId ? alert : item)))));
   }
 
-  publish(alertId: string, note = ''): Observable<DisasterAlert> {
-    return this.alertApi
-      .changeStatus(alertId, AlertStatus.Published, note)
-      .pipe(tap((alert) => this.items.update((list) => list.map((item) => (item.id === alertId ? alert : item)))));
-  }
-
   remove(alertId: string): Observable<void> {
     return this.alertApi
       .delete(alertId)

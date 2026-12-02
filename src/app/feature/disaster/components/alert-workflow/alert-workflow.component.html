@@ -9,10 +9,10 @@
         <h1 class="wf__ref">{{ wf.referenceCode }}</h1>
         <app-status-badge [label]="statusLabels[wf.status] || wf.status" [tone]="statusTones[wf.status] || 'neutral'"></app-status-badge>
         @if (wf.immediate) {
-          <span class="wf__flag wf__flag--immediate">Immediate</span>
+          <span class="badge text-bg-danger">Immediate</span>
         }
         @if (wf.islandWide) {
-          <span class="wf__flag">Island-wide</span>
+          <span class="badge text-bg-info">Island-wide</span>
         }
       </div>
     }
@@ -41,6 +41,12 @@
       </div>
 
       <aside class="wf__side">
+        <app-release-route
+          [workflow]="wf"
+          [immediateRequested]="header()?.immediateRequested ?? false"
+          (workflowChange)="onRouteChange($event)"
+        ></app-release-route>
+
         <section class="side-block">
           <h2 class="side-block__title">Approval chain</h2>
           <ol class="chain">
@@ -140,9 +146,9 @@
             </button>
           </div>
         </div>
-      } @else if (wf.allowedActions.length) {
+      } @else if (footerActions(wf).length) {
         <div class="wf__buttons">
-          @for (action of wf.allowedActions; track action) {
+          @for (action of footerActions(wf); track action) {
             <button
               type="button"
               class="btn"

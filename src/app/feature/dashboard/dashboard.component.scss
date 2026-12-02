@@ -1,117 +1,145 @@
 :host {
   display: block;
-  padding: 1.5rem 2rem;
+  max-width: 90rem;
+  padding: 1.5rem 2rem 2.5rem;
 }
 
 .dash__header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .dash__title {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #0b1c30;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
 }
 
 .dash__subtitle {
   margin: 0.25rem 0 0;
-  color: #6b7280;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  color: var(--c-text-muted);
 }
 
 .dash__state {
-  padding: 2rem;
-  color: #6b7280;
+  padding: 2rem 0;
+  color: var(--c-text-muted);
+  font-size: 0.875rem;
 }
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid #e6e9f2;
-  border-radius: 0.85rem;
-  background-color: #fff;
+  display: grid;
+  grid-template-areas:
+    "label icon"
+    "value value";
+  grid-template-columns: 1fr auto;
+  row-gap: 0.5rem;
+  align-items: start;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius);
+  background-color: var(--c-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .tile--highlight {
-  border-color: #c7d2fe;
-  background-color: #eef2ff;
-}
-
-.tile__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 0.6rem;
-  background-color: #f1f5f9;
-  color: #2563eb;
-}
-
-.tile--highlight .tile__icon {
-  background-color: #e0e7ff;
-  color: #4338ca;
-}
-
-.tile__value {
-  font-size: 1.9rem;
-  font-weight: 700;
-  color: #0b1c30;
-  line-height: 1.1;
+  box-shadow: inset 3px 0 0 var(--c-accent), var(--shadow-sm);
 }
 
 .tile__label {
-  color: #6b7280;
-  font-size: 0.85rem;
+  grid-area: label;
+  color: var(--c-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.tile__icon {
+  grid-area: icon;
+  display: inline-flex;
+  color: var(--c-text-subtle);
+}
+
+.tile--highlight .tile__icon {
+  color: var(--c-accent);
+}
+
+.tile__value {
+  grid-area: value;
+  color: var(--c-text);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 .status-block {
-  padding: 1.25rem;
-  border: 1px solid #e6e9f2;
-  border-radius: 0.85rem;
-  background-color: #fff;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius);
+  background-color: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
 .status-block__title {
-  margin: 0 0 1rem;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #6b7280;
+  margin: 0;
+  padding: 0.75rem 1.125rem;
+  border-bottom: 1px solid var(--c-border-subtle);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--c-text);
 }
 
 .status-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 }
 
 .status-cell {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.75rem;
-  border-radius: 0.6rem;
-  background-color: #f8fafc;
+  gap: 0.25rem;
+  padding: 0.875rem 1.125rem;
+  border-right: 1px solid var(--c-border-subtle);
+
+  &:last-child {
+    border-right: 0;
+  }
 }
 
 .status-cell__value {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #0b1c30;
+  color: var(--c-text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .status-cell__label {
-  font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--c-text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 991.98px) {
+  :host {
+    padding: 1.25rem 1rem 2rem;
+  }
 }

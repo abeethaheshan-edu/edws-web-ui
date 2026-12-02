@@ -1,24 +1,33 @@
+:host {
+  display: block;
+}
+
 .table-row {
   display: grid;
-  gap: 1rem;
+  column-gap: 1.5rem;
   align-items: center;
-  padding: 1rem 1.25rem;
-  border: 1px solid transparent;
-  border-radius: 0.75rem;
-  background-color: #fff;
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  transition: box-shadow 160ms ease, border-color 160ms ease;
+  min-height: 4.25rem;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius);
+  background-color: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .table-row--clickable {
   cursor: pointer;
 
   &:hover {
-    border-color: #c9d8f7;
-    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.1);
+    border-color: var(--c-border-strong);
   }
 }
 
 .table-row--active {
-  border-color: #0047d3;
+  border-color: var(--c-accent);
+  background-color: var(--c-accent-soft);
+
+  &:hover {
+    border-color: var(--c-accent);
+  }
 }

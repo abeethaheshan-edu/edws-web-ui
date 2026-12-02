@@ -1,7 +1,7 @@
 .login-support {
   margin-top: 1.75rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #eceef6;
+  border-top: 1px solid var(--c-border-subtle);
   text-align: center;
 }
 
@@ -9,9 +9,7 @@
   margin: 0 0 0.875rem;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6b7280;
+  color: var(--c-text-muted);
 }
 
 .login-support__links {

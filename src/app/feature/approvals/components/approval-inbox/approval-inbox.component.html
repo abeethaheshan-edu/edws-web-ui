@@ -35,15 +35,15 @@
           </span>
         </div>
 
-        <div class="cell cell--muted area">
+        <div class="cell cell--muted cell__icon-text">
           <app-icon name="map-pin" [size]="15"></app-icon>
-          {{ item.alert.areaName || '—' }}
+          <span>{{ item.alert.areaName || '—' }}</span>
         </div>
 
-        <div class="cell cell--muted">
-          {{ levelLabel(item.alert.creationLevel) }}
+        <div class="cell cell--stack">
+          <span class="cell__secondary">{{ levelLabel(item.alert.creationLevel) }}</span>
           @if (item.alert.islandWide) {
-            <span class="tag tag--island">Island-wide</span>
+            <span class="badge text-bg-info">Island-wide</span>
           }
         </div>
 

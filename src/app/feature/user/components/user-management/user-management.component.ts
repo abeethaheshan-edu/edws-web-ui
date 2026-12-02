@@ -127,6 +127,14 @@ export class UserManagementComponent implements OnInit {
       });
   }
 
+  protected activityLabel(user: SystemUser): string {
+    if (user.status === UserStatus.Pending) {
+      return 'Invitation pending';
+    }
+    const seen = user.lastActiveAt;
+    return !seen || seen === 'Invitation pending' ? 'Not signed in yet' : seen;
+  }
+
   protected areaOf(user: SystemUser): string {
     return (
       user.scopeDetails.gnDivision ||

@@ -33,14 +33,21 @@ export interface CitizenFormValue {
   members: CitizenMember[];
 }
 
-export interface CitizenSummary {
+export interface Citizen {
   id: string;
+  email: string;
+  status: string;
+  signedIn: boolean;
   fullName: string;
   nic: string;
-  email: string;
   phone: string;
+  secondaryPhone: string;
   city: string;
   gnDivision: string;
+  district: string;
+  province: string;
+  properties: CitizenProperty[];
+  members: CitizenMember[];
   memberCount: number;
   propertyCount: number;
 }
@@ -51,22 +58,57 @@ export const PROPERTY_CATEGORIES = [
   { value: 'OTHER', label: 'Other' },
 ];
 
-export function toCitizenSummary(json: Record<string, unknown>): CitizenSummary {
-  const profile = (json['profile'] as Record<string, unknown>) ?? {};
-  const address = (profile['address'] as Record<string, unknown>) ?? {};
-  const members = (json['members'] as unknown[]) ?? [];
-  const properties = (json['properties'] as unknown[]) ?? [];
-  const gnDivision = (json['gnDivision'] as Record<string, unknown>) ?? {};
+type Json = Record<string, unknown>;
+
+const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+function toProperty(json: Json, primary: boolean): CitizenProperty {
+  return {
+    houseNo: text(json['houseNo']),
+    city: text(json['city']),
+    streetAddress1: text(json['streetAddress1']),
+    streetAddress2: text(json['streetAddress2']),
+    category: text(json['category']) || 'HOUSE',
+    categoryOther: text(json['categoryOther']),
+    province: text(json['province']),
+    district: text(json['district']),
+    latitude: typeof json['latitude'] === 'number' ? (json['latitude'] as number) : null,
+    longitude: typeof json['longitude'] === 'number' ? (json['longitude'] as number) : null,
+    primary,
+  };
+}
+
+function toMember(json: Json): CitizenMember {
+  return {
+    fullName: text(json['fullName']),
+    nic: text(json['nic']),
+    phone: text(json['phone']),
+    email: text(json['email']),
+  };
+}
+
+export function toCitizen(json: Json): Citizen {
+  const home = (json['address'] as Json | null) ?? null;
+  const others = ((json['properties'] as Json[]) ?? []).map((item) => toProperty(item, false));
+  const members = ((json['members'] as Json[]) ?? []).map(toMember);
 
   return {
-    id: (json['id'] as string) ?? '',
-    fullName: (profile['fullName'] as string) ?? '',
-    nic: (profile['nic'] as string) ?? '',
-    email: (json['email'] as string) ?? '',
-    phone: (profile['phone'] as string) ?? '',
-    city: (address['city'] as string) ?? '',
-    gnDivision: (gnDivision['name'] as string) ?? '',
-    memberCount: members.length,
-    propertyCount: properties.length,
+    id: text(json['id']),
+    email: text(json['email']),
+    status: text(json['status']),
+    signedIn: Boolean(json['signedIn']),
+    fullName: text(json['fullName']),
+    nic: text(json['nic']),
+    phone: text(json['phone']),
+    secondaryPhone: text(json['secondaryPhone']),
+    city: home ? text(home['city']) : '',
+    gnDivision: text(json['gnDivisionName']),
+    district: text(json['districtName']),
+    province: text(json['provinceName']),
+    properties: home ? [toProperty(home, true), ...others] : others,
+    members,
+    memberCount: typeof json['memberCount'] === 'number' ? (json['memberCount'] as number) : members.length,
+    propertyCount:
+      typeof json['propertyCount'] === 'number' ? (json['propertyCount'] as number) : others.length + (home ? 1 : 0),
   };
 }

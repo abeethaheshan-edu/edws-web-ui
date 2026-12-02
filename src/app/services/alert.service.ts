@@ -4,8 +4,9 @@ import { ApiService } from '../core/api/api.service';
 import { Net } from '../core/net/net';
 import { NetworkService } from '../core/net/network.service';
 import { PageResponse } from '../models/page-response.model';
-import { AlertStatus, DisasterAlert, DisasterAlertDraft } from '../feature/disaster/models/disaster-alert.model';
+import { AlertStatus, DisasterAlert, DisasterAlertDraft, GeoPoint } from '../feature/disaster/models/disaster-alert.model';
 import { toAlert, toAlertRequest } from '../feature/disaster/models/alert-mapper';
+import { ImpactPreview, toImpactPreview } from '../shared/models/impact-preview.model';
 
 export interface AlertQuery {
   search?: string;
@@ -38,6 +39,22 @@ export class AlertService {
     return this.network
       .unwrap<Record<string, unknown>>(net)
       .pipe(map((data) => PageResponse.fromJson(data, toAlert)));
+  }
+
+  previewImpact(boundary: GeoPoint[]): Observable<ImpactPreview> {
+    const net = Net.post();
+    net.url = this.api.getApiUrl('alertImpactPreview');
+    net.body = { boundary: boundary.map((point) => ({ lat: point.lat, lng: point.lng })) };
+
+    return this.network.unwrap<Record<string, unknown>>(net).pipe(map(toImpactPreview));
+  }
+
+  previewIslandWideImpact(): Observable<ImpactPreview> {
+    const net = Net.post();
+    net.url = this.api.getApiUrl('alertImpactPreview');
+    net.body = { islandWide: true };
+
+    return this.network.unwrap<Record<string, unknown>>(net).pipe(map(toImpactPreview));
   }
 
   findById(alertId: string): Observable<DisasterAlert> {

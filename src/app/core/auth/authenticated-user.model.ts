@@ -13,6 +13,7 @@ export class AuthenticatedUser {
   private _districtName: string;
   private _provinceName: string;
   private _available: boolean;
+  private _dsDivisionName: string;
 
   constructor(
     id = '',
@@ -29,6 +30,7 @@ export class AuthenticatedUser {
     districtName = '',
     provinceName = '',
     available = false,
+    dsDivisionName = '',
   ) {
     this._id = id;
     this._email = email;
@@ -44,6 +46,7 @@ export class AuthenticatedUser {
     this._districtName = districtName;
     this._provinceName = provinceName;
     this._available = available;
+    this._dsDivisionName = dsDivisionName;
   }
 
   static fromJson(json: Record<string, unknown>): AuthenticatedUser {
@@ -62,6 +65,7 @@ export class AuthenticatedUser {
       (json['districtName'] as string) ?? '',
       (json['provinceName'] as string) ?? '',
       Boolean(json['available']),
+      (json['dsDivisionName'] as string) ?? '',
     );
   }
 
@@ -125,6 +129,10 @@ export class AuthenticatedUser {
     return this._available;
   }
 
+  get dsDivisionName(): string {
+    return this._dsDivisionName;
+  }
+
   toJson(): Record<string, unknown> {
     return {
       id: this._id,
@@ -141,6 +149,7 @@ export class AuthenticatedUser {
       districtName: this._districtName,
       provinceName: this._provinceName,
       available: this._available,
+      dsDivisionName: this._dsDivisionName,
     };
   }
 

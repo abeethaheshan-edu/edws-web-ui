@@ -16,7 +16,8 @@ export class ApprovalActionBarComponent {
   @Output() back = new EventEmitter<void>();
 
   protected can(action: string): boolean {
-    return this.workflow.myTurn && (this.workflow.allowedActions?.includes(action) ?? false);
+    const allowed = this.workflow.allowedActions?.includes(action) ?? false;
+    return action === 'ACKNOWLEDGE' ? allowed : this.workflow.myTurn && allowed;
   }
 
   protected get hasDecision(): boolean {

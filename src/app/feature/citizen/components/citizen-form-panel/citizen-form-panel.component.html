@@ -1,7 +1,8 @@
 <app-side-panel
-  title="Register Citizen"
-  subtitle="Household registration for your GN division"
-  submitText="Register"
+  [title]="title"
+  [subtitle]="subtitle"
+  [submitText]="mode === 'edit' ? 'Save Changes' : 'Register'"
+  [showFooter]="!isReadOnly"
   (dismissed)="offcanvas.dismiss()"
   (submitted)="onSubmit()"
 >
@@ -58,6 +59,9 @@
       <label class="form-label" for="email">Email Address</label>
       <input id="email" class="form-control" type="email" formControlName="email" placeholder="name@example.com" />
       <form-control-error [control]="form.controls.email" fieldName="Email address"></form-control-error>
+      @if (emailChanged && citizen && !citizen.signedIn) {
+        <small class="field-hint">New sign-in details will be sent to this address.</small>
+      }
     </div>
 
     <h3 class="form-section"><app-icon name="map-pin" [size]="16"></app-icon> Property &amp; Location</h3>
@@ -67,7 +71,7 @@
         <div class="repeat-card" [formGroupName]="$index">
           <header class="repeat-card__header">
             <span class="repeat-card__title">{{ $index === 0 ? 'Primary property' : 'Property ' + ($index + 1) }}</span>
-            @if ($index > 0) {
+            @if ($index > 0 && !isReadOnly) {
               <button type="button" class="repeat-card__remove" (click)="removeProperty($index)">
                 <app-icon name="trash" [size]="16"></app-icon>
               </button>
@@ -141,7 +145,7 @@
             <button
               type="button"
               class="btn btn-outline-secondary w-100"
-              [disabled]="locating() === '' + $index"
+              [disabled]="isReadOnly || locating() === '' + $index"
               (click)="useCurrentLocation($index)"
             >
               <app-icon name="map-pin" [size]="16"></app-icon>
@@ -159,9 +163,11 @@
       }
     </div>
 
-    <button type="button" class="btn btn-outline-secondary w-100 mb-3" (click)="addProperty()">
-      <app-icon name="plus" [size]="16"></app-icon> Add another property
-    </button>
+    @if (!isReadOnly) {
+      <button type="button" class="btn btn-outline-secondary w-100 mb-3" (click)="addProperty()">
+        <app-icon name="plus" [size]="16"></app-icon> Add another property
+      </button>
+    }
 
     <h3 class="form-section"><app-icon name="user-plus" [size]="16"></app-icon> Other Members</h3>
 
@@ -170,9 +176,11 @@
         <div class="repeat-card" [formGroupName]="$index">
           <header class="repeat-card__header">
             <span class="repeat-card__title">Member {{ $index + 1 }}</span>
-            <button type="button" class="repeat-card__remove" (click)="removeMember($index)">
-              <app-icon name="trash" [size]="16"></app-icon>
-            </button>
+            @if (!isReadOnly) {
+              <button type="button" class="repeat-card__remove" (click)="removeMember($index)">
+                <app-icon name="trash" [size]="16"></app-icon>
+              </button>
+            }
           </header>
 
           <div class="form-field">
@@ -203,8 +211,10 @@
       }
     </div>
 
-    <button type="button" class="btn btn-outline-secondary w-100" (click)="addMember()">
-      <app-icon name="plus" [size]="16"></app-icon> Add member
-    </button>
+    @if (!isReadOnly) {
+      <button type="button" class="btn btn-outline-secondary w-100" (click)="addMember()">
+        <app-icon name="plus" [size]="16"></app-icon> Add member
+      </button>
+    }
   </form>
 </app-side-panel>

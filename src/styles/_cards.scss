@@ -29,15 +29,13 @@
 }
 
 .card-eyebrow {
-  @include t.type("label-sm");
+  @include t.type("label");
   display: block;
   margin-bottom: t.$space-1;
-  color: t.color("on-surface-variant");
-  text-transform: uppercase;
+  color: var(--c-text-muted);
 }
 
 .card-elevated {
-  --bs-card-border-color: transparent;
   box-shadow: t.$shadow-md;
 }
 
@@ -45,8 +43,7 @@
   cursor: pointer;
 
   &:hover {
-    --bs-card-border-color: #{t.color("outline")};
-    box-shadow: t.$shadow-sm;
+    --bs-card-border-color: var(--c-border-strong);
   }
   &:focus-visible {
     outline: 2px solid t.color("primary-container");
@@ -61,8 +58,7 @@
 .card-metric {
   .card-metric-label {
     @include t.type("label");
-    color: t.color("on-surface-variant");
-    text-transform: uppercase;
+    color: var(--c-text-muted);
   }
   .card-metric-value {
     @include t.type("headline-lg");
@@ -106,37 +102,32 @@
 }
 
 .chip {
-  @include t.type("label-sm");
   display: inline-flex;
   align-items: center;
-  gap: t.$space-1;
-  padding: 0.25rem 0.625rem;
-  border: t.$border-width solid transparent;
-  border-radius: t.$radius;
-  text-transform: uppercase;
+  padding: 0.35em 0.6em;
+  border-radius: t.$radius-sm;
+  background-color: var(--bs-secondary);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
 
 @each $level, $c in t.$severity {
   .chip-severity-#{$level} {
-    @if $level >= 4 {
-      background-color: map.get($c, solid);
-      color: #ffffff;
-    } @else {
-      background-color: map.get($c, tint);
-      color: map.get($c, on-tint);
-    }
+    background-color: map.get($c, solid);
+    color: if($level == 2, #1c2024, #fff);
   }
 }
 
-@each $name, $role in ("pending": "warning", "approved": "success", "rejected": "error", "draft": "secondary") {
-  .chip-#{$name} {
-    background-color: t.color("#{$role}-container");
-    color: t.color("on-#{$role}-container");
-  }
-}
+.chip-pending { background-color: var(--bs-warning); color: #1c2024; }
+.chip-approved { background-color: var(--bs-success); }
+.chip-rejected { background-color: var(--bs-danger); }
+.chip-draft { background-color: var(--bs-secondary); }
 
 .chip-outline {
-  border-color: t.color("outline-variant");
-  color: t.color("on-surface-variant");
+  border: 1px solid var(--c-border);
+  background-color: var(--c-surface);
+  color: var(--c-text-muted);
 }

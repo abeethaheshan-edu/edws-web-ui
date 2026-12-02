@@ -1,8 +1,10 @@
 import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, ViewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { NgbTypeahead } from '@ng-bootstrap/ng-bootstrap';
+import { NgbTypeahead, NgbTypeaheadSelectItemEvent } from '@ng-bootstrap/ng-bootstrap';
 import { debounceTime, distinctUntilChanged, filter, map, merge, Observable, Subject } from 'rxjs';
 import { SelectOption } from '../../models/user-role.model';
+
+const ADD_PREFIX = '\u0000add:';
 
 @Component({
   selector: 'app-search-select',
@@ -22,8 +24,11 @@ export class SearchSelectComponent implements ControlValueAccessor {
   @Input() placeholder = 'Search or select';
   @Input() inputId = '';
   @Input() maxResults = 10;
+  @Input() allowAdd = false;
+  @Input() addLabel = 'Add';
 
   @Output() optionSelect = new EventEmitter<SelectOption | null>();
+  @Output() addOption = new EventEmitter<string>();
 
   @ViewChild('instance', { static: true }) private instance!: NgbTypeahead;
   @ViewChild('field', { static: true }) private field!: ElementRef<HTMLInputElement>;
@@ -80,6 +85,23 @@ export class SearchSelectComponent implements ControlValueAccessor {
     }
   }
 
+  protected onSelectItem(event: NgbTypeaheadSelectItemEvent<string>): void {
+    if (!this.isAddRow(event.item)) {
+      return;
+    }
+    event.preventDefault();
+    this.instance.dismissPopup();
+    this.addOption.emit(this.addTerm(event.item));
+  }
+
+  protected isAddRow(result: string): boolean {
+    return result.startsWith(ADD_PREFIX);
+  }
+
+  protected addTerm(result: string): string {
+    return result.slice(ADD_PREFIX.length);
+  }
+
   protected openList(): void {
     if (this.disabled) {
       return;
@@ -93,6 +115,13 @@ export class SearchSelectComponent implements ControlValueAccessor {
     const search = (term ?? '').trim().toLowerCase();
 
     const filtered = search ? labels.filter((label) => label.toLowerCase().includes(search)) : labels;
-    return filtered.slice(0, this.maxResults);
+    const results = filtered.slice(0, this.maxResults);
+
+    const typed = (term ?? '').trim();
+    const exists = labels.some((label) => label.toLowerCase() === search);
+    if (this.allowAdd && typed && !exists) {
+      results.push(ADD_PREFIX + typed);
+    }
+    return results;
   }
 }

@@ -4,58 +4,152 @@
     <p class="step__subtitle">Scope the alert and draw the boundary of the affected area.</p>
   </header>
 
-  <div class="area-layout">
-    <div class="area-layout__map">
-      <div class="area-scope" [formGroup]="form">
-        <div class="form-field mb-0">
-          <label class="form-label" for="scope">Administrative Scope</label>
-          <select id="scope" class="form-select" formControlName="scope" (change)="onScopeChange()">
-            <option value="">Select Scope</option>
-            @for (option of scopeOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-          <form-control-error [control]="form.controls.scope" fieldName="Administrative scope"></form-control-error>
-        </div>
-
-        <div class="form-field mb-0">
-          <label class="form-label" for="areaName">Specific Area</label>
-          @if (areaOptions(); as options) {
-            <app-search-select
-              inputId="areaName"
-              placeholder="Search or select area"
-              formControlName="areaName"
-              [options]="options"
-              (optionSelect)="onAreaSelect($event?.value || '')"
-            ></app-search-select>
-          } @else {
-            <input
-              id="areaName"
-              class="form-control"
-              formControlName="areaName"
-              placeholder="e.g. Bope-Poddala"
-              (change)="onAreaSelect(form.controls.areaName.value)"
-            />
-          }
-          <form-control-error [control]="form.controls.areaName" fieldName="Specific area"></form-control-error>
+  @if (isNationalDrawer() || islandWide()) {
+    <div class="coverage" [formGroup]="form">
+      <div class="coverage__choice">
+        <span class="coverage__label" id="coverageLabel">Alert coverage</span>
+        <div class="btn-group" role="radiogroup" aria-labelledby="coverageLabel">
+          <input type="radio" class="btn-check" id="coverageArea" formControlName="islandWide" [value]="false" />
+          <label class="btn btn-outline-secondary btn-sm" for="coverageArea">
+            <app-icon name="map-pin" [size]="14"></app-icon> Specific area
+          </label>
+          <input type="radio" class="btn-check" id="coverageIsland" formControlName="islandWide" [value]="true" />
+          <label class="btn btn-outline-secondary btn-sm" for="coverageIsland">
+            <app-icon name="megaphone" [size]="14"></app-icon> Whole island
+          </label>
         </div>
       </div>
 
-      <app-polygon-map
-        [boundary]="boundary()"
-        [center]="mapCenter"
-        [focus]="focus()"
-        [focusZoom]="focus()?.zoom || 11"
-        [focusLabel]="form.controls.areaName.value"
-        (boundaryChange)="onBoundaryChange($event)"
-      ></app-polygon-map>
-
-      <form-control-error
-        [control]="form.controls.boundary"
-        fieldName="Affected area boundary"
-        [messages]="boundaryMessages"
-      ></form-control-error>
+      @if (islandWide()) {
+        <p class="coverage__hint">Goes to every registered citizen. Only the National Approver approves it.</p>
+      } @else {
+        <div class="form-check mb-0">
+          <input id="immediateRequested" class="form-check-input" type="checkbox" formControlName="immediateRequested" />
+          <label class="form-check-label" for="immediateRequested">Ask for immediate release</label>
+          <span class="coverage__hint d-block">
+            The National Admin decides. If accepted, the alert is released after the national approval and
+            province and district admins only acknowledge it.
+          </span>
+        </div>
+      }
     </div>
+  }
+
+  <div class="area-layout">
+    @if (islandWide()) {
+      <div class="island-notice">
+        <app-icon name="megaphone" [size]="22"></app-icon>
+        <div>
+          <h3 class="island-notice__title">Island-wide alert</h3>
+          <p class="island-notice__text">
+            No boundary is needed. Once the National Approver approves it, every registered citizen in Sri Lanka
+            gets the alert.
+          </p>
+        </div>
+      </div>
+    } @else {
+      <div class="area-layout__map">
+        <div class="area-scope" [formGroup]="form">
+          <div class="form-field mb-0">
+            <label class="form-label" for="scope">Administrative Scope</label>
+            <select id="scope" class="form-select" formControlName="scope" (change)="onScopeChange()">
+              <option value="">Select Scope</option>
+              @for (option of scopeOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+            <form-control-error [control]="form.controls.scope" fieldName="Administrative scope"></form-control-error>
+          </div>
+
+          <div class="form-field mb-0">
+            <label class="form-label" for="areaName">Specific Area</label>
+            @if (areaOptions(); as options) {
+              <app-search-select
+                inputId="areaName"
+                placeholder="Search or select area"
+                formControlName="areaName"
+                [options]="options"
+                (optionSelect)="onAreaSelect($event?.value || '')"
+              ></app-search-select>
+            } @else {
+              <input
+                id="areaName"
+                class="form-control"
+                formControlName="areaName"
+                placeholder="e.g. Bope-Poddala"
+                (change)="onAreaSelect(form.controls.areaName.value)"
+              />
+            }
+            <form-control-error [control]="form.controls.areaName" fieldName="Specific area"></form-control-error>
+          </div>
+        </div>
+
+        @if (choosesAffectedDistricts) {
+          <div class="affected-districts">
+            <label class="form-label" for="affectedDistrictPicker">Affected districts</label>
+            <div class="affected-districts__field">
+              @for (districtName of selectedDistricts(); track districtName) {
+                <span class="affected-districts__chip">
+                  {{ districtName }}
+                  <button
+                    type="button"
+                    class="btn-close"
+                    [attr.aria-label]="'Remove ' + districtName"
+                    (click)="removeDistrict(districtName)"
+                  ></button>
+                </span>
+              }
+              @if (districtChoices().length) {
+                <select id="affectedDistrictPicker" class="form-select form-select-sm" (change)="addDistrict($event)">
+                  <option value="">Add a district…</option>
+                  @for (choice of districtChoices(); track choice.value) {
+                    <option [value]="choice.value">{{ choice.label }}</option>
+                  }
+                </select>
+              }
+            </div>
+            <span class="affected-districts__hint">
+              Approvers of these districts and their provinces review the alert. Filled from the area and the
+              citizen registry when possible.
+            </span>
+            <form-control-error
+              [control]="form.controls.affectedDistricts"
+              fieldName="Affected districts"
+              [messages]="{ required: 'Choose at least one affected district.' }"
+            ></form-control-error>
+          </div>
+        }
+
+        <app-polygon-map
+          [boundary]="boundary()"
+          [center]="mapCenter"
+          [focus]="focus()"
+          [focusZoom]="focus()?.zoom || 11"
+          [focusLabel]="form.controls.areaName.value"
+          [homes]="registeredHomes()"
+          (boundaryChange)="onBoundaryChange($event)"
+        ></app-polygon-map>
+
+        @if (registeredHomes().length) {
+          <p class="map-legend">
+            <span class="map-legend__item">
+              <span class="map-legend__dot map-legend__dot--inside"></span>
+              {{ homesInside() }} registered {{ homesInside() === 1 ? 'home' : 'homes' }} inside
+            </span>
+            <span class="map-legend__item">
+              <span class="map-legend__dot map-legend__dot--nearby"></span>
+              {{ registeredHomes().length - homesInside() }} nearby, outside the boundary
+            </span>
+          </p>
+        }
+
+        <form-control-error
+          [control]="form.controls.boundary"
+          fieldName="Affected area boundary"
+          [messages]="boundaryMessages"
+        ></form-control-error>
+      </div>
+    }
 
     <aside class="area-summary">
       <header class="area-summary__header">
@@ -65,30 +159,53 @@
 
       <dl class="area-summary__list">
         <div class="area-summary__row">
-          <dt>Estimated Population</dt>
-          <dd>{{ formatPeople(summary().estimatedPopulation) }}</dd>
+          <dt>
+            Registered people
+            @if (summary().registryCountStatus === 'ready') {
+              <span class="area-summary__hint">{{ summary().registeredHouseholds | number }} households</span>
+            }
+          </dt>
+          <dd>{{ registryValue(summary().registeredPeople) }}</dd>
         </div>
         <div class="area-summary__row">
           <dt>Critical Infrastructure</dt>
-          <dd>{{ summary().criticalInfrastructure }}</dd>
+          <dd>{{ registryValue(summary().criticalInfrastructure) }}</dd>
         </div>
         <div class="area-summary__row">
           <dt>Selected Land Area</dt>
-          <dd>{{ formatArea(summary().landAreaSqKm) }}</dd>
+          <dd>{{ islandWide() ? 'Whole island' : formatArea(summary().landAreaSqKm) }}</dd>
         </div>
       </dl>
 
-      <p
-        class="area-summary__state"
-        [class.area-summary__state--valid]="summary().boundaryValidated"
-      >
-        <app-icon [name]="summary().boundaryValidated ? 'shield-check' : 'alert-circle'" [size]="16"></app-icon>
-        {{ summary().boundaryValidated ? 'Boundary Validated' : 'No boundary drawn yet' }}
-      </p>
+      @if (!islandWide()) {
+        <p
+          class="area-summary__state"
+          [class.area-summary__state--valid]="summary().boundaryValidated"
+        >
+          <app-icon [name]="summary().boundaryValidated ? 'check-circle' : 'alert-circle'" [size]="16"></app-icon>
+          {{ summary().boundaryValidated ? 'Boundary validated' : 'No boundary drawn yet' }}
+        </p>
 
-      @if (summary().vertexCount) {
-        <p class="area-summary__meta">{{ summary().vertexCount }} points on the boundary</p>
+        @if (summary().vertexCount) {
+          <p class="area-summary__meta">{{ summary().vertexCount }} points on the boundary</p>
+        }
       }
+      <p class="area-summary__source">
+        @if (islandWide()) {
+          @switch (summary().registryCountStatus) {
+            @case ('ready') { People and places are counted from the whole citizen registry. }
+            @case ('failed') { Could not count registered citizens. Switch the coverage to try again. }
+            @default { Counting every registered citizen… }
+          }
+        } @else {
+          @switch (summary().registryCountStatus) {
+            @case ('loading') { Counting registered citizens inside the boundary… }
+            @case ('failed') { Could not count registered citizens. Draw or edit the boundary to try again. }
+            @case ('ready') { People and places are counted from the citizen registry inside the boundary. }
+            @default { Draw the boundary to count registered citizens inside it. }
+          }
+        }
+      </p>
     </aside>
   </div>
 </section>

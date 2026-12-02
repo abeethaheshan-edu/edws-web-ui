@@ -1,8 +1,8 @@
 <div class="page">
   <header class="page__header">
     <div>
-      <h1 class="page__title">User</h1>
-      <p class="page__subtitle">user management</p>
+      <h1 class="page__title">Users</h1>
+      <p class="page__subtitle">Officials, their access roles and the areas they cover</p>
     </div>
 
     <button type="button" class="btn btn-primary add-official" (click)="openCreate()">
@@ -70,26 +70,28 @@
           </div>
         </div>
 
-        <div class="cell">
+        <div class="cell cell--stack">
           <span class="tag">
             <app-icon name="shield" [size]="14"></app-icon>
             {{ roleLabels[user.role] }}
           </span>
-          <span class="role-level">{{ scopeLabels[user.scope] }}@if (areaOf(user) !== '—') { · {{ areaOf(user) }}}</span>
+          <span class="cell__secondary">{{ scopeLabels[user.scope] }}@if (areaOf(user) !== '—') { · {{ areaOf(user) }}}</span>
         </div>
 
-        <div class="cell cell--muted area">
+        <div class="cell cell--muted cell__icon-text">
           <app-icon name="map-pin" [size]="15"></app-icon>
-          {{ areaOf(user) }}
+          <span>{{ areaOf(user) }}</span>
         </div>
 
         <div class="cell">
           <app-status-badge [label]="statusLabels[user.status]" [tone]="statusTones[user.status]"></app-status-badge>
         </div>
 
-        <div class="cell cell--muted">
-          <div>{{ user.lastActiveAt }}</div>
-          <div class="activity__ip">{{ user.lastKnownIp }}</div>
+        <div class="cell cell--stack">
+          <span class="cell__secondary">{{ activityLabel(user) }}</span>
+          @if (user.lastKnownIp && user.lastKnownIp !== '-') {
+            <span class="activity__ip">{{ user.lastKnownIp }}</span>
+          }
         </div>
 
         <div class="cell cell--end" ngbDropdown container="body" placement="bottom-end" (click)="$event.stopPropagation()">

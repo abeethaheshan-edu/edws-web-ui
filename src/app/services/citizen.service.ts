@@ -4,12 +4,7 @@ import { ApiService } from '../core/api/api.service';
 import { Net } from '../core/net/net';
 import { NetworkService } from '../core/net/network.service';
 import { PageResponse } from '../models/page-response.model';
-import {
-  CitizenFormValue,
-  CitizenProperty,
-  CitizenSummary,
-  toCitizenSummary,
-} from '../feature/citizen/models/citizen.model';
+import { Citizen, CitizenFormValue, CitizenProperty, toCitizen } from '../feature/citizen/models/citizen.model';
 
 export interface CitizenQuery {
   search?: string;
@@ -22,7 +17,7 @@ export class CitizenService {
   private readonly api = inject(ApiService);
   private readonly network = inject(NetworkService);
 
-  findAll(query: CitizenQuery = {}): Observable<PageResponse<CitizenSummary>> {
+  findAll(query: CitizenQuery = {}): Observable<PageResponse<Citizen>> {
     const net = Net.get();
     net.url = this.api.getApiUrl('citizenCreate');
     net.params = {
@@ -33,15 +28,46 @@ export class CitizenService {
 
     return this.network
       .unwrap<Record<string, unknown>>(net)
-      .pipe(map((data) => PageResponse.fromJson(data, toCitizenSummary)));
+      .pipe(map((data) => PageResponse.fromJson(data, toCitizen)));
   }
 
-  register(value: CitizenFormValue): Observable<CitizenSummary> {
+  findById(citizenId: string): Observable<Citizen> {
+    const net = Net.get();
+    net.url = this.api.getApiUrl('citizenById', citizenId);
+
+    return this.network.unwrap<Record<string, unknown>>(net).pipe(map(toCitizen));
+  }
+
+  register(value: CitizenFormValue): Observable<Citizen> {
     const net = Net.post();
     net.url = this.api.getApiUrl('citizenCreate');
     net.body = this.toRequest(value);
 
-    return this.network.unwrap<Record<string, unknown>>(net).pipe(map(toCitizenSummary));
+    return this.network.unwrap<Record<string, unknown>>(net).pipe(map(toCitizen));
+  }
+
+  update(citizenId: string, value: CitizenFormValue): Observable<Citizen> {
+    const net = Net.patch();
+    net.url = this.api.getApiUrl('citizenById', citizenId);
+    const body = this.toRequest(value);
+    delete body['familyMemberIds'];
+    net.body = { ...body, secondaryPhone: value.secondaryPhone ?? '' };
+
+    return this.network.unwrap<Record<string, unknown>>(net).pipe(map(toCitizen));
+  }
+
+  resendWelcome(citizenId: string): Observable<void> {
+    const net = Net.post();
+    net.url = this.api.getApiUrl('citizenWelcome', citizenId);
+
+    return this.network.unwrap<void>(net);
+  }
+
+  remove(citizenId: string): Observable<void> {
+    const net = Net.delete();
+    net.url = this.api.getApiUrl('citizenById', citizenId);
+
+    return this.network.unwrap<void>(net);
   }
 
   private toRequest(value: CitizenFormValue): Record<string, unknown> {

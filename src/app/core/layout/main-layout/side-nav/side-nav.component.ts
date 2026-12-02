@@ -5,7 +5,8 @@ import { PermissionService } from '../../../access/permission.service';
 import { AuthApiService } from '../../../auth/auth-api.service';
 import { AuthSessionService } from '../../../auth/auth-session.service';
 import { NavItem } from '../../../../shared/models/nav-item.model';
-import { UserRole } from '../../../../shared/models/user-role.model';
+import { ISLAND_WIDE_COVERAGE } from '../../../../feature/disaster/models/disaster-alert.model';
+import { AdministrativeScope, UserRole } from '../../../../shared/models/user-role.model';
 import { PopupService } from '../../../../shared/popup/popup.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 
@@ -50,7 +51,15 @@ export class SideNavComponent {
     { label: 'System Settings', icon: 'gear', route: '/settings', element: ACCESS_ELEMENTS.navSystemSettings },
   ];
 
-  protected readonly emergencyElement = ACCESS_ELEMENTS.emergencyBroadcast;
+  protected readonly canStartEmergencyAlert = computed(() => {
+    this.permissions.policy();
+    const user = this.session.user();
+    return (
+      user?.administrativeScope === AdministrativeScope.National &&
+      this.permissions.can(ACCESS_ELEMENTS.emergencyBroadcast, 'VIEW') &&
+      this.permissions.can(ACCESS_ELEMENTS.disasterAlert, 'CREATE')
+    );
+  });
 
   protected readonly items = computed(() => {
     this.permissions.policy();
@@ -67,20 +76,8 @@ export class SideNavComponent {
   });
 
   protected onEmergencyAlert(): void {
-    this.popup
-      .confirm({
-        title: 'Broadcast emergency alert?',
-        message: 'This sends an immediate alert to every subscribed district officer.',
-        confirmText: 'Broadcast now',
-        variant: 'danger',
-      })
-      .subscribe((confirmed) => {
-        console.log('[SideNav] emergency alert confirmed:', confirmed);
-
-        if (confirmed) {
-          this.toast.warning('Emergency alert queued', 'All district officers are being notified.');
-        }
-      });
+    this.closeNav.emit();
+    void this.router.navigate(['/disasters/new'], { queryParams: { coverage: ISLAND_WIDE_COVERAGE } });
   }
 
   protected onLogout(): void {

@@ -18,6 +18,7 @@ import * as L from 'leaflet';
 import { DEFAULT_MAP_ZOOM, SRI_LANKA_CENTER } from '../../data/mock-alerts';
 import { GeoPoint } from '../../models/disaster-alert.model';
 import { MIN_POLYGON_VERTICES, polygonCentroid } from '../../models/polygon-geometry';
+import { RegisteredHome } from '../../../../shared/models/impact-preview.model';
 
 export type DrawMode = 'idle' | 'draw' | 'edit';
 
@@ -37,6 +38,23 @@ const VERTEX_STYLE: L.CircleMarkerOptions = {
   fillOpacity: 1,
 };
 
+const HOMES_PANE = 'registered-homes';
+
+const HOME_INSIDE_STYLE: L.CircleMarkerOptions = {
+  pane: HOMES_PANE,
+  radius: 5,
+  color: '#ffffff',
+  weight: 2,
+  fillColor: '#0d6efd',
+  fillOpacity: 1,
+  interactive: false,
+};
+
+const HOME_NEARBY_STYLE: L.CircleMarkerOptions = {
+  ...HOME_INSIDE_STYLE,
+  fillColor: '#adb5bd',
+};
+
 @Component({
   selector: 'app-polygon-map',
   standalone: false,
@@ -54,6 +72,7 @@ export class PolygonMapComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() focus: GeoPoint | null = null;
   @Input() focusZoom = 11;
   @Input() focusLabel = '';
+  @Input() homes: RegisteredHome[] = [];
 
   @Output() boundaryChange = new EventEmitter<GeoPoint[]>();
 
@@ -68,6 +87,7 @@ export class PolygonMapComponent implements AfterViewInit, OnChanges, OnDestroy 
   private focusMarker?: L.Marker;
   private draftLine?: L.Polyline;
   private readonly handles: L.CircleMarker[] = [];
+  private homeLayer?: L.LayerGroup;
 
   private points: GeoPoint[] = [];
 
@@ -77,6 +97,7 @@ export class PolygonMapComponent implements AfterViewInit, OnChanges, OnDestroy 
     this.vertexCount.set(this.points.length);
     this.renderShape();
     this.renderFocus(this.points.length < MIN_POLYGON_VERTICES);
+    this.renderHomes();
     this.fitToBoundary();
   }
 
@@ -95,6 +116,10 @@ export class PolygonMapComponent implements AfterViewInit, OnChanges, OnDestroy 
 
     if (changes['focus']) {
       this.renderFocus(true);
+    }
+
+    if (changes['homes']) {
+      this.renderHomes();
     }
   }
 
@@ -183,6 +208,11 @@ export class PolygonMapComponent implements AfterViewInit, OnChanges, OnDestroy 
       maxZoom: 18,
       attribution: '© OpenStreetMap contributors',
     }).addTo(this.map);
+
+    const homesPane = this.map.createPane(HOMES_PANE);
+    homesPane.style.zIndex = '450';
+    homesPane.style.pointerEvents = 'none';
+    this.homeLayer = L.layerGroup().addTo(this.map);
 
     this.map.on('click', (event: L.LeafletMouseEvent) => this.onMapClick(event));
 
@@ -315,6 +345,17 @@ export class PolygonMapComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   private emitBoundary(): void {
     this.boundaryChange.emit([...this.points]);
+  }
+
+  private renderHomes(): void {
+    if (!this.homeLayer) {
+      return;
+    }
+    this.homeLayer.clearLayers();
+    for (const home of this.homes) {
+      const style = home.insideBoundary ? HOME_INSIDE_STYLE : HOME_NEARBY_STYLE;
+      L.circleMarker([home.lat, home.lng], style).addTo(this.homeLayer);
+    }
   }
 
   private renderFocus(moveMap: boolean): void {

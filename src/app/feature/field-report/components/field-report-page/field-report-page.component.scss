@@ -13,14 +13,16 @@
 
 .fr__title {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #0b1c30;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
 }
 
 .fr__subtitle {
   margin: 0.25rem 0 0;
-  color: #6b7280;
+  color: var(--c-text-muted);
   font-size: 0.9rem;
 }
 
@@ -30,13 +32,13 @@
 
 .fr__state {
   padding: 1.5rem;
-  color: #6b7280;
+  color: var(--c-text-muted);
 }
 
 .fr-form {
   margin-bottom: 1.75rem;
   padding: 1.25rem;
-  border: 1px solid #e6e9f2;
+  border: 1px solid var(--c-border-subtle);
   border-radius: 0.85rem;
   background-color: #fff;
 }
@@ -45,7 +47,7 @@
   margin: 0 0 1rem;
   font-size: 1rem;
   font-weight: 600;
-  color: #0b1c30;
+  color: var(--c-text);
 }
 
 .fr-form__grid {
@@ -61,14 +63,14 @@
 .form-label {
   display: block;
   margin-bottom: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #334155;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--c-text);
 }
 
 .hint {
   font-weight: 400;
-  color: #94a3b8;
+  color: var(--c-text-subtle);
 }
 
 .fr-list {
@@ -79,7 +81,7 @@
 
 .report {
   padding: 1.1rem 1.25rem;
-  border: 1px solid #e6e9f2;
+  border: 1px solid var(--c-border-subtle);
   border-radius: 0.85rem;
   background-color: #fff;
 }
@@ -95,12 +97,12 @@
 .report__title {
   font-size: 1rem;
   font-weight: 600;
-  color: #0b1c30;
+  color: var(--c-text);
 }
 
 .report__desc {
   margin: 0 0 0.6rem;
-  color: #334155;
+  color: var(--c-text-muted);
   font-size: 0.9rem;
 }
 
@@ -108,14 +110,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  color: #6b7280;
+  color: var(--c-text-muted);
   font-size: 0.8rem;
 }
 
 .report__note {
   margin: 0.6rem 0 0;
   font-style: italic;
-  color: #475569;
+  color: var(--c-text-muted);
   font-size: 0.85rem;
 }
 

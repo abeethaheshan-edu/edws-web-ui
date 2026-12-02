@@ -5,9 +5,10 @@
   align-items: center;
   margin-bottom: 1.25rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.625rem;
-  background-color: #eef3ff;
-  color: #274574;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius);
+  background-color: var(--c-surface-2);
+  color: var(--c-text-muted);
   font-size: 0.8125rem;
 }
 

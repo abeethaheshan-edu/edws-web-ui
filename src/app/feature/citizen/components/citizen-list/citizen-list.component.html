@@ -41,11 +41,49 @@
           </div>
         </div>
 
-        <div class="cell cell--muted">{{ citizen.nic }}</div>
-        <div class="cell cell--muted">{{ citizen.phone }}</div>
-        <div class="cell cell--muted">{{ citizen.city || '-' }}</div>
-        <div class="cell cell--muted">
-          {{ citizen.memberCount }} member(s) · {{ citizen.propertyCount }} property(s)
+        <div class="cell cell--muted">{{ citizen.nic || '—' }}</div>
+        <div class="cell cell--stack">
+          <span class="cell__primary">{{ citizen.phone || '—' }}</span>
+          @if (citizen.secondaryPhone) {
+            <span class="cell__secondary">{{ citizen.secondaryPhone }}</span>
+          }
+        </div>
+        <div class="cell cell--muted">{{ citizen.city || '—' }}</div>
+        <div class="cell cell--stack">
+          <span class="cell__primary">{{ citizen.memberCount }} {{ citizen.memberCount === 1 ? 'member' : 'members' }}</span>
+          <span class="cell__secondary">{{ citizen.propertyCount }} {{ citizen.propertyCount === 1 ? 'property' : 'properties' }}</span>
+        </div>
+        <div class="cell">
+          <app-status-badge [label]="statusLabel(citizen)" [tone]="statusTone(citizen)"></app-status-badge>
+        </div>
+
+        <div class="cell cell--end" ngbDropdown container="body" placement="bottom-end" (click)="$event.stopPropagation()">
+          <button type="button" class="row-menu" ngbDropdownToggle aria-label="Row actions">
+            <app-icon name="more-vertical" [size]="18"></app-icon>
+          </button>
+
+          <div ngbDropdownMenu class="row-menu__list">
+            <button type="button" ngbDropdownItem (click)="openView(citizen)">
+              <app-icon name="eye" [size]="16"></app-icon> View details
+            </button>
+            <button type="button" ngbDropdownItem *hasAccess="'CITIZEN_REGISTRY'; action: 'EDIT'" (click)="openEdit(citizen)">
+              <app-icon name="edit" [size]="16"></app-icon> Edit citizen
+            </button>
+            @if (!citizen.signedIn) {
+              <button type="button" ngbDropdownItem (click)="resendWelcome(citizen)">
+                <app-icon name="mail-check" [size]="16"></app-icon> Resend sign-in details
+              </button>
+            }
+            <button
+              type="button"
+              ngbDropdownItem
+              class="text-danger"
+              *hasAccess="'CITIZEN_REGISTRY'; action: 'DELETE'"
+              (click)="confirmRemove(citizen)"
+            >
+              <app-icon name="trash" [size]="16"></app-icon> Remove from registry
+            </button>
+          </div>
         </div>
       </app-data-table-row>
     }
