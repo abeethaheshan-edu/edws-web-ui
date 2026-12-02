@@ -141,23 +141,62 @@
           </div>
 
           <div class="form-field">
-            <span class="form-label d-block">GPS Location</span>
+            <span class="form-label d-block">Home location on the map</span>
+            <span class="field-hint location-hint">
+              Click the home on the map, or drag the blue pin. Alerts reach this household only when the pin is
+              inside the alert area.
+            </span>
+            <app-location-picker
+              [latitude]="propertyAt($index).controls['latitude'].value"
+              [longitude]="propertyAt($index).controls['longitude'].value"
+              [readonly]="isReadOnly"
+              (locationChange)="setHomeLocation($index, $event)"
+            ></app-location-picker>
+
+            <div class="location-inputs">
+              <div>
+                <label class="form-label" [for]="'latitude' + $index">Latitude</label>
+                <input
+                  type="number"
+                  step="0.000001"
+                  class="form-control"
+                  [id]="'latitude' + $index"
+                  formControlName="latitude"
+                  placeholder="e.g. 7.240071"
+                />
+              </div>
+              <div>
+                <label class="form-label" [for]="'longitude' + $index">Longitude</label>
+                <input
+                  type="number"
+                  step="0.000001"
+                  class="form-control"
+                  [id]="'longitude' + $index"
+                  formControlName="longitude"
+                  placeholder="e.g. 80.145198"
+                />
+              </div>
+            </div>
+
+            @if (propertyAt($index).errors?.['swappedLocation']) {
+              <div class="invalid-feedback d-block">
+                Latitude and longitude look swapped. In Sri Lanka latitude is about 6 to 10 and longitude about 80 to 82.
+              </div>
+            } @else if (propertyAt($index).errors?.['outsideSriLanka']) {
+              <div class="invalid-feedback d-block">This location is outside Sri Lanka. Pick the home on the map.</div>
+            } @else if (propertyAt($index).errors?.['incompleteLocation']) {
+              <div class="invalid-feedback d-block">Enter both latitude and longitude, or pick the home on the map.</div>
+            }
+
             <button
               type="button"
-              class="btn btn-outline-secondary w-100"
+              class="btn btn-outline-secondary w-100 mt-2"
               [disabled]="isReadOnly || locating() === '' + $index"
               (click)="useCurrentLocation($index)"
             >
               <app-icon name="map-pin" [size]="16"></app-icon>
-              {{ locating() === '' + $index ? 'Getting location...' : 'Use current location' }}
+              {{ locating() === '' + $index ? 'Getting location...' : 'Use my current location (only at the home)' }}
             </button>
-
-            @if (propertyAt($index).controls['latitude'].value !== null) {
-              <p class="coordinates">
-                {{ propertyAt($index).controls['latitude'].value }},
-                {{ propertyAt($index).controls['longitude'].value }}
-              </p>
-            }
           </div>
         </div>
       }

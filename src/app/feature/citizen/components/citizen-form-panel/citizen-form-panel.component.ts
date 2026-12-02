@@ -6,6 +6,7 @@ import { AuthApiService } from '../../../../core/auth/auth-api.service';
 import { AuthSessionService } from '../../../../core/auth/auth-session.service';
 import { AuthenticatedUser } from '../../../../core/auth/authenticated-user.model';
 import { PROVINCES, DISTRICTS } from '../../../../shared/constants/reference-data';
+import { PickedLocation } from '../../../../shared/components/location-picker/location-picker.component';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { CustomValidators } from '../../../../shared/validators/custom-validators';
 import { Citizen, CitizenFormValue, CitizenMember, CitizenProperty, PROPERTY_CATEGORIES } from '../../models/citizen.model';
@@ -130,6 +131,12 @@ export class CitizenFormPanelComponent implements OnInit {
     return this.propertyAt(index).controls['category'].value === 'OTHER';
   }
 
+  protected setHomeLocation(index: number, location: PickedLocation): void {
+    const property = this.propertyAt(index);
+    property.patchValue({ latitude: location.latitude, longitude: location.longitude });
+    property.markAsDirty();
+  }
+
   protected useCurrentLocation(index: number): void {
     if (!navigator.geolocation) {
       this.toast.warning('Location unavailable', 'This browser does not support location access.');
@@ -220,6 +227,6 @@ export class CitizenFormPanelComponent implements OnInit {
       district: [property?.district || this.session.user()?.districtName || ''],
       latitude: [property?.latitude ?? (null as number | null)],
       longitude: [property?.longitude ?? (null as number | null)],
-    });
+    }, { validators: [CustomValidators.sriLankaLocation()] });
   }
 }

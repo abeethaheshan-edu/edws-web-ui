@@ -27,6 +27,10 @@ export class ReleaseRouteComponent {
     return this.workflow.creationLevel === 'NATIONAL' && !this.workflow.islandWide;
   }
 
+  protected get decidesOnApproval(): boolean {
+    return this.workflow.allowedActions?.includes('RELEASE_NOW') ?? false;
+  }
+
   protected get canChange(): boolean {
     return this.workflow.allowedActions?.includes('CHANGE_IMMEDIATE') ?? false;
   }

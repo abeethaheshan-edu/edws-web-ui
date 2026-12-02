@@ -5,6 +5,18 @@ const DIGITS_ONLY = /^[0-9]+$/;
 const LETTERS_AND_SPACES = /^[a-zA-Z\u0D80-\u0DFF\u0B80-\u0BFF\s.'-]+$/;
 const PHONE_PATTERN = /^(?:0[1-9][0-9]{8}|\+94[1-9][0-9]{8})$/;
 
+export const SRI_LANKA_LATITUDE = { min: 5.7, max: 10.1 };
+export const SRI_LANKA_LONGITUDE = { min: 79.4, max: 82.1 };
+
+export function isInsideSriLanka(latitude: number, longitude: number): boolean {
+  return (
+    latitude >= SRI_LANKA_LATITUDE.min &&
+    latitude <= SRI_LANKA_LATITUDE.max &&
+    longitude >= SRI_LANKA_LONGITUDE.min &&
+    longitude <= SRI_LANKA_LONGITUDE.max
+  );
+}
+
 function isBlank(value: unknown): boolean {
   return value === null || value === undefined || String(value).trim() === '';
 }
@@ -113,6 +125,25 @@ export class CustomValidators {
 
       confirm.setErrors({ ...(confirm.errors ?? {}), match: true });
       return { match: true };
+    };
+  }
+
+  static sriLankaLocation(): ValidatorFn {
+    return (group: AbstractControl): ValidationErrors | null => {
+      const latitude = group.get('latitude')?.value;
+      const longitude = group.get('longitude')?.value;
+      const hasLatitude = typeof latitude === 'number';
+      const hasLongitude = typeof longitude === 'number';
+      if (!hasLatitude && !hasLongitude) {
+        return null;
+      }
+      if (!hasLatitude || !hasLongitude) {
+        return { incompleteLocation: true };
+      }
+      if (isInsideSriLanka(latitude, longitude)) {
+        return null;
+      }
+      return isInsideSriLanka(longitude, latitude) ? { swappedLocation: true } : { outsideSriLanka: true };
     };
   }
 

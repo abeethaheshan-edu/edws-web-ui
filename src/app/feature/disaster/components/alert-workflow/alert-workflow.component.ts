@@ -4,6 +4,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Observable } from 'rxjs';
 import { ApiError } from '../../../../core/net/api-error.model';
 import { AlertWorkflowService } from '../../../../services/alert-workflow.service';
+import { ApprovalRouteChoiceService } from '../../../../services/approval-route-choice.service';
 import {
   ACTION_LABELS,
   ALERT_STATUS_LABELS,
@@ -31,6 +32,7 @@ export class AlertWorkflowComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly workflowApi = inject(AlertWorkflowService);
+  private readonly routeChoice = inject(ApprovalRouteChoiceService);
   private readonly toast = inject(ToastService);
 
   private readonly alertId = this.route.snapshot.paramMap.get('alertId') ?? '';
@@ -96,10 +98,27 @@ export class AlertWorkflowComponent implements OnInit, OnDestroy {
     if (action === 'SUBMIT') {
       this.execute(this.workflowApi.submit(this.alertId), 'Submitted for approval');
     } else if (action === 'APPROVE') {
-      this.execute(this.workflowApi.approve(this.alertId, ''), 'Approval recorded');
+      this.approveWithRouteChoice();
     } else if (action === 'ACKNOWLEDGE') {
       this.execute(this.workflowApi.acknowledge(this.alertId), 'Acknowledged');
     }
+  }
+
+  private approveWithRouteChoice(): void {
+    if (!this.workflow()?.allowedActions.includes('RELEASE_NOW')) {
+      this.execute(this.workflowApi.approve(this.alertId), 'Approval recorded');
+      return;
+    }
+    this.routeChoice.chooseRoute().subscribe((route) => {
+      if (!route) {
+        return;
+      }
+      const releaseNow = route === 'RELEASE_NOW';
+      this.execute(
+        this.workflowApi.approve(this.alertId, '', releaseNow),
+        releaseNow ? 'Approved and released to citizens' : 'Approval recorded',
+      );
+    });
   }
 
   protected confirmNote(): void {

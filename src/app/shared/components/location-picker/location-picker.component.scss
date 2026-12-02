@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.location-picker {
+  height: 15rem;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: 0.625rem;
+  overflow: hidden;
+}

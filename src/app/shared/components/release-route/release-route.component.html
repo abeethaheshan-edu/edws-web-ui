@@ -11,7 +11,12 @@
 
     @if (immediateRequested && !workflow.immediate) {
       <p class="release-route__request">
-        <app-icon name="info" [size]="14"></app-icon> The Drawer asked for immediate release.
+        <app-icon name="info" [size]="14"></app-icon>
+        @if (decidesOnApproval) {
+          The Drawer asked for immediate release. You choose the route when you approve.
+        } @else {
+          The Drawer asked for immediate release. The National Approver decides when approving.
+        }
       </p>
     }
 

@@ -16,6 +16,7 @@ import { IconComponent } from './components/icon/icon.component';
 import { PaginationComponent } from './components/pagination/pagination.component';
 import { SearchSelectComponent } from './components/search-select/search-select.component';
 import { PlaceholderPageComponent } from './components/placeholder-page/placeholder-page.component';
+import { LocationPickerComponent } from './components/location-picker/location-picker.component';
 import { ReleaseRouteComponent } from './components/release-route/release-route.component';
 import { SidePanelComponent } from './components/side-panel/side-panel.component';
 import { StatusBadgeComponent } from './components/status-badge/status-badge.component';
@@ -33,6 +34,7 @@ const COMPONENTS = [
   IconComponent,
   PaginationComponent,
   PlaceholderPageComponent,
+  LocationPickerComponent,
   ReleaseRouteComponent,
   SearchSelectComponent,
   SidePanelComponent,

@@ -44,10 +44,10 @@ export class AlertWorkflowService {
     return this.network.unwrap<unknown>(net);
   }
 
-  approve(alertId: string, note = ''): Observable<AlertWorkflow> {
+  approve(alertId: string, note = '', releaseNow = false): Observable<AlertWorkflow> {
     const net = Net.post();
     net.url = this.api.getApiUrl('alertApprove', alertId);
-    net.body = { note };
+    net.body = { note, releaseNow };
 
     return this.network.unwrap<AlertWorkflow>(net);
   }

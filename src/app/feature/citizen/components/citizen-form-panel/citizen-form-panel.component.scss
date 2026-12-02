@@ -31,11 +31,15 @@
   }
 }
 
-.coordinates {
-  margin: 0.5rem 0 0;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.75rem;
-  color: var(--c-success);
+.location-hint {
+  margin: 0 0 0.5rem;
+}
+
+.location-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .members-empty {
